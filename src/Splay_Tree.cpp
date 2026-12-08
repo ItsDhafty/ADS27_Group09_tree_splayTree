@@ -1,4 +1,5 @@
 #include <cassert>
+#include <format>
 #include "Splay_Tree.hpp"
 
 using namespace heritage;
@@ -7,81 +8,92 @@ void SearchTree::insert(int key, int value, TreeMetrics& m) {
     auto [l, r] = split(key, m);
 
     m.key_compares++;
-    if (l.m_root->key == key) {
-        l.m_root->value = value;
+    if (l.root != nullptr && l.root->key == key) {
+        l.root->value = value;
     } else {
         Node* new_root = new Node(key, value);
         m.node_allocs++;
 
         new_root->set_left(l.move_root());
-        l.m_root = new_root;
+        l.root = new_root;
     }
 
-    m_root = l.move_root();
-    m_root->set_right(r.move_root());
+    root = l.move_root();
+    root->set_right(r.move_root());
 }
 
 bool SearchTree::remove(int key, int& out, TreeMetrics &m) {
+    if (root == nullptr) return false;
+
     find(key, out, m);
 
     m.key_compares++;
-    if (m_root->key != key) {
+    if (root->key != key) {
         return false;
     }
 
-    SearchTree new_tree = join({left(m_root)}, {right(m_root)}, m);
-    m_root = new_tree.move_root();
+    SearchTree new_tree = join({left(root)}, {right(root)}, m);
+    root = new_tree.move_root();
     return true;
 }
 
 SearchTree SearchTree::join(SearchTree l, SearchTree r, TreeMetrics& m) {
     l.splay(l.max(), m);
 
-    assert(l.m_root->key < r.min()->key);
+    if (l.root == nullptr) {
+        return r;
+    }
 
     SearchTree res = std::move(l);
-
-    res.m_root->set_right(r.move_root());
-
+    res.root->set_right(r.move_root());
     return res;
 }
 
 std::pair<SearchTree, SearchTree> SearchTree::split(int pivot, TreeMetrics& m) {
+    if (root == nullptr) {
+        return { SearchTree{}, SearchTree{} };
+    }
+
     int val;
     find(pivot, val, m);
-    val = m_root->key;
+    val = root->key;
 
     SearchTree l, r;
     m.key_compares++;
     if (val <= pivot) {
-        l.m_root = m_root;
-        r.m_root = m_root->right;
-        l.m_root->right = nullptr;
-        r.m_root->parent = nullptr;
+        l.root = root;
+        r.root = root->right;
+        l.root->right = nullptr;
+        if (r.root != nullptr) {
+            r.root->parent = nullptr;
+        }
     } else {
-        l.m_root = m_root->left;
-        r.m_root = m_root;
-        l.m_root->parent = nullptr;
-        r.m_root->left = nullptr;
+        l.root = root->left;
+        r.root = root;
+        if (l.root != nullptr) {
+            l.root->parent = nullptr;
+        }
+        r.root->left = nullptr;
     }
 
-    m_root = nullptr;
+    root = nullptr;
     return { std::move(l), std::move(r) };
 }
 
 bool SearchTree::find(int key, int& out, TreeMetrics& m) {
-    if (m_root == nullptr) {
+    if (root == nullptr) {
         return false;
     }
 
     Node* prev_node = nullptr;
-    Node* node = m_root;
+    Node* node = root;
 
     size_t depth = 0;
 
     while (node != nullptr) {
         m.key_compares++;
         if (key == node->key) {
+            if (depth > m.max_depth) m.max_depth = depth;
             splay(node, m);
             out = node->value;
             return true;
@@ -97,6 +109,7 @@ bool SearchTree::find(int key, int& out, TreeMetrics& m) {
             node = node->right;
         }
     }
+    if (depth > m.max_depth) m.max_depth = depth;
 
     splay(prev_node, m);
     return false;
@@ -107,7 +120,7 @@ std::size_t SearchTree::inorder_part(Node* r, int* out_buf, std::size_t cap) {
         return 0;
     }
 
-    int len = inorder_part(r->right, out_buf, cap);
+    std::size_t len = inorder_part(r->right, out_buf, cap);
     // Reached capacity, stop.
     if (len < cap) {
         out_buf[len++] = r->key;
@@ -120,11 +133,16 @@ std::size_t SearchTree::inorder_part(Node* r, int* out_buf, std::size_t cap) {
 }
 
 std::size_t SearchTree::inorder(int* out_buf, std::size_t cap) const {
-    return inorder_part(m_root, out_buf, cap);
+    return inorder_part(root, out_buf, cap);
 }
 
 void SearchTree::clear() noexcept {
-    destroy_tree_nodes(m_root);
+    destroy_tree_nodes(root);
+}
+
+void SearchTree::display_tree() {
+    display_node(root, 0);
+    std::cout << '\n';
 }
 
 void SearchTree::destroy_tree_nodes(Node*& n) {
@@ -146,14 +164,15 @@ void SearchTree::rot_left(Node* y, TreeMetrics& m) {
     Node* z = parent(y);
     if (z != nullptr) {
         if (left(z) == y) {
-            z->set_left(x);
+            z->left = x;
         } else {
-            z->set_right(x);
+            z->right = x;
         }
     }
 
     y->set_right(x->left);
     x->set_left(y);
+    x->parent = z;
 }
 
 void SearchTree::rot_right(Node* y, TreeMetrics& m) {
@@ -165,14 +184,15 @@ void SearchTree::rot_right(Node* y, TreeMetrics& m) {
     Node* z = parent(y);
     if (z != nullptr) {
         if (left(z) == y) {
-            z->set_left(x);
+            z->left = x;
         } else {
-            z->set_right(x);
+            z->right = x;
         }
     }
 
     y->set_left(x->right);
     x->set_right(y);
+    x->parent = z;
 }
 
 void SearchTree::splay(Node* x, TreeMetrics& m) {
@@ -202,11 +222,11 @@ void SearchTree::splay(Node* x, TreeMetrics& m) {
         }
     }
 
-    m_root = x;
+    root = x;
 }
 
 Node* SearchTree::max() const {
-    Node* n = m_root;
+    Node* n = root;
     while (right(n) != nullptr) {
         n = n->right;
     }
@@ -214,7 +234,7 @@ Node* SearchTree::max() const {
 }
 
 Node* SearchTree::min() const {
-    Node* n = m_root;
+    Node* n = root;
     while (left(n) != nullptr) {
         n = n->left;
     }
@@ -222,8 +242,8 @@ Node* SearchTree::min() const {
 }
 
 Node* SearchTree::move_root() {
-    Node* r = m_root;
-    m_root = nullptr;
+    Node* r = root;
+    root = nullptr;
     return r;
 }
 
@@ -241,4 +261,21 @@ Node* SearchTree::right(Node* n) {
 
 Node* SearchTree::grandpa(Node* n) {
     return parent(parent(n));
+}
+
+void SearchTree::display_node(Node* n, int indent) {
+    if (n == nullptr) {
+        std::cout << std::string(indent, ' ') << "null\n";
+        return;
+    }
+
+    std::string s = std::format("[{}:{}]", n->key, n->value);
+
+    if (n->right != nullptr) {
+        display_node(n->right, indent + s.length());
+    }
+    std::cout << std::string(indent, ' ') << s << '\n';
+    if (n->left != nullptr) {
+        display_node(n->left, indent + s.length());
+    }
 }

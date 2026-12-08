@@ -10,13 +10,18 @@ struct Node {
     Node* parent{nullptr};
 
     Node(int key, int value) noexcept : key(key), value(value) {}
+    Node(int key, int value, Node *left, Node *right) noexcept
+    : key(key), value(value), left(left), right(right) {
+        if (left)  left->parent  = this;
+        if (right) right->parent = this;
+    }
     ~Node() {
-        if (right != nullptr) right->parent = nullptr;
-        if (left  != nullptr) left->parent  = nullptr;
+        if (left)  left->parent  = nullptr;
+        if (right) right->parent = nullptr;
     }
 
     // Each node instance must remain unique and stable, therefore we disallow
-    // copying and moving it.
+    // copying and moving.
     Node(Node&) = delete;
     Node& operator=(Node&) = delete;
     Node(Node&&) = delete;
@@ -34,17 +39,18 @@ struct Node {
 
 class SearchTree {
 public:
-    SearchTree() noexcept : m_root(nullptr) {}
+    SearchTree() noexcept : root(nullptr) {}
 
     // Disallow copying but allow moving.
 
     SearchTree(SearchTree&) = delete;
     SearchTree& operator=(SearchTree&) = delete;
 
-    SearchTree(SearchTree&& t) { m_root = t.move_root(); }
+    SearchTree(SearchTree&& t) { root = t.move_root(); }
     SearchTree& operator=(SearchTree&& t) {
         clear();
-        m_root = t.move_root();
+        root = t.move_root();
+        return *this;
     }
 
     ~SearchTree() noexcept { clear(); }
@@ -74,10 +80,14 @@ public:
     // Remove all nodes from the tree.
     void clear() noexcept;
 
-private:
-    Node* m_root;
+    void display_tree();
 
-    SearchTree(Node *root) : m_root(root) {}
+#ifndef SPLAY_TREE_TEST
+private:
+#endif
+
+    Node* root;
+    SearchTree(Node *root) : root(root) {}
 
     // Fill a buffer in order with root `r`.
     static std::size_t inorder_part(Node* r, int* out_buf, std::size_t cap);
@@ -105,5 +115,7 @@ private:
     static Node* left(Node* n);
     static Node* right(Node* n);
 
-    static Node* grandpa(Node *n); // parent(parent(n));
+    static Node* grandpa(Node* n); // parent(parent(n));
+
+    static void display_node(Node* n, int indent);
 };
