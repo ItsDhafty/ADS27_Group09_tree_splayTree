@@ -25,17 +25,15 @@ bool failed = false;
 
 static heritage::TreeMetrics htm{};
 
-bool tree_eq(Node* root1, Node* root2);
-
 /*********************************** Tests ************************************/
 
 TEST(insert_from_empty) {
     SearchTree t{};
     t.insert(1, 1, htm);
 
-    Node* expected = new Node(1, 1);
+    SearchTree expected = new Node(1, 1);
 
-    CHECK(tree_eq(expected, t.root));
+    CHECK(t == expected);
 }
 
 TEST(insert_in_order) {
@@ -44,7 +42,7 @@ TEST(insert_in_order) {
     t.insert(2, 2, htm);
     t.insert(3, 3, htm);
 
-    Node* expected = new Node(
+    SearchTree expected = new Node(
         3, 3,
         new Node(
             2, 2,
@@ -54,7 +52,7 @@ TEST(insert_in_order) {
         nullptr
     );
 
-    CHECK(tree_eq(expected, t.root));
+    CHECK(t == expected);
 }
 
 TEST(insert_reverse_order) {
@@ -63,7 +61,7 @@ TEST(insert_reverse_order) {
     t.insert(2, 2, htm);
     t.insert(1, 1, htm);
 
-    Node* expected = new Node(
+    SearchTree expected = new Node(
         1, 1,
         nullptr,
         new Node(
@@ -73,7 +71,7 @@ TEST(insert_reverse_order) {
         )
     );
 
-    CHECK(tree_eq(expected, t.root));
+    CHECK(t == expected);
 }
 
 TEST(change_value) {
@@ -81,9 +79,9 @@ TEST(change_value) {
     t.insert(1, 1, htm);
     t.insert(1, 2, htm);
 
-    Node* expected = new Node(1, 2);
+    SearchTree expected = new Node(1, 2);
 
-    CHECK(tree_eq(expected, t.root));
+    CHECK(t == expected);
 }
 
 TEST(remove_from_empty) {
@@ -126,16 +124,6 @@ TEST(remove_leaf) {
 }
 
 /************************ Test utility implementation *************************/
-
-bool tree_eq(Node* root1, Node* root2) {
-    if (root1 == nullptr || root2 == nullptr) {
-        return root1 == root2;
-    }
-    return root1->key == root2->key
-        && root1->value == root2->value
-        && tree_eq(root1->left, root2->left)
-        && tree_eq(root1->right, root2->right);
-}
 
 bool testCheck(bool expr, const char* exprStr, int line) {
     if (expr) return true;

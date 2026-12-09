@@ -39,14 +39,11 @@ struct Node {
 
 class SearchTree {
 public:
-    SearchTree() noexcept : root(nullptr) {}
-
-    // Disallow copying but allow moving.
-
-    SearchTree(SearchTree&) = delete;
-    SearchTree& operator=(SearchTree&) = delete;
-
+    SearchTree() noexcept {}
+    SearchTree(SearchTree&);
     SearchTree(SearchTree&& t) { root = t.move_root(); }
+
+    SearchTree& operator=(SearchTree&);
     SearchTree& operator=(SearchTree&& t) {
         clear();
         root = t.move_root();
@@ -54,6 +51,9 @@ public:
     }
 
     ~SearchTree() noexcept { clear(); }
+
+    bool operator==(const SearchTree&) const;
+    bool operator!=(const SearchTree& t) const { return !(*this == t); }
 
     // Insert a node containing `key` and `value`, if `key` is already in the
     // tree the value is changed.
@@ -86,7 +86,7 @@ public:
 private:
 #endif
 
-    Node* root;
+    Node* root{nullptr};
     SearchTree(Node *root) : root(root) {}
 
     // Fill a buffer in order with root `r`.
@@ -102,20 +102,4 @@ private:
     Node* min() const; // Get the node with the smallest key.
 
     Node* move_root();
-
-    // Rotate the edge joining `y` to its right child.
-    static void rot_left(Node* y, heritage::TreeMetrics& m);
-    // Rotate the edge joining `y` to its left child.
-    static void rot_right(Node* y, heritage::TreeMetrics& m);
-
-    // In the original paper the parent, left, and right child of the null node
-    // are also null, these utility functions behave as described in the paper.
-
-    static Node* parent(Node* n);
-    static Node* left(Node* n);
-    static Node* right(Node* n);
-
-    static Node* grandpa(Node* n); // parent(parent(n));
-
-    static void display_node(Node* n, int indent);
 };

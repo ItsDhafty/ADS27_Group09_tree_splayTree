@@ -1,8 +1,62 @@
 #include <cassert>
-#include <format>
 #include "Splay_Tree.hpp"
 
 using namespace heritage;
+
+// Rotate the edge joining `y` to its right child.
+static void rot_left(Node* y, heritage::TreeMetrics& m);
+// Rotate the edge joining `y` to its left child.
+static void rot_right(Node* y, heritage::TreeMetrics& m);
+
+// In the original paper the parent, left, and right child of the null node
+// are also null, these utility functions behave as described in the paper.
+
+static Node* parent(Node* n);
+static Node* left(Node* n);
+static Node* right(Node* n);
+static Node* grandpa(Node* n); // parent(parent(n));
+
+static void display_node(Node* n, int indent);
+static bool node_eq(Node* root1, Node* root2);
+
+SearchTree::SearchTree(SearchTree& t) {
+    if (t.root == nullptr) {
+        root = nullptr;
+        return;
+    }
+
+    root = new Node(t.root->key, t.root->value);
+    Node* dst = root;
+    Node* src = t.root;
+
+    while (true) {
+        if (src->left && !dst->left) {
+            dst->set_left(new Node(src->left->key, src->left->value));
+            src = src->left;
+            dst = dst->left;
+        } else if (src->right && !dst->right) {
+            dst->set_right(new Node(src->right->key, src->right->value));
+            src = src->right;
+            dst = dst->right;
+        } else if (src->parent) {
+            src = src->parent;
+            dst = dst->parent;
+        } else {
+            break;
+        }
+    }
+}
+
+SearchTree& SearchTree::operator=(SearchTree& t) {
+    SearchTree newTree(t);
+    clear();
+    root = newTree.move_root();
+    return *this;
+}
+
+bool SearchTree::operator==(const SearchTree& t) const {
+    return node_eq(root, t.root);
+}
 
 void SearchTree::insert(int key, int value, TreeMetrics& m) {
     auto [l, r] = split(key, m);
@@ -32,7 +86,10 @@ bool SearchTree::remove(int key, int& out, TreeMetrics &m) {
         return false;
     }
 
-    SearchTree new_tree = join({left(root)}, {right(root)}, m);
+    Node* l = left(root);
+    Node* r = right(root);
+    delete root;
+    SearchTree new_tree = join({l}, {r}, m);
     root = new_tree.move_root();
     return true;
 }
@@ -120,7 +177,7 @@ std::size_t SearchTree::inorder_part(Node* r, int* out_buf, std::size_t cap) {
         return 0;
     }
 
-    std::size_t len = inorder_part(r->right, out_buf, cap);
+    std::size_t len = inorder_part(r->left, out_buf, cap);
     // Reached capacity, stop.
     if (len < cap) {
         out_buf[len++] = r->key;
@@ -137,62 +194,29 @@ std::size_t SearchTree::inorder(int* out_buf, std::size_t cap) const {
 }
 
 void SearchTree::clear() noexcept {
-    destroy_tree_nodes(root);
+    Node *n = root;
+    Node *next = nullptr;
+
+    while (n) {
+        if (n->left) {
+            next = n->left;
+            n->left = nullptr;
+        } else if (n->right) {
+            next = n->right;
+            n->right = nullptr;
+        } else {
+            next = n->parent;
+            delete n;
+        }
+        n = next;
+    }
+
+    root = nullptr;
 }
 
 void SearchTree::display_tree() {
     display_node(root, 0);
     std::cout << '\n';
-}
-
-void SearchTree::destroy_tree_nodes(Node*& n) {
-    if (n == nullptr) return;
-
-    destroy_tree_nodes(n->left);
-    destroy_tree_nodes(n->right);
-    delete n;
-
-    n = nullptr;
-}
-
-void SearchTree::rot_left(Node* y, TreeMetrics& m) {
-    if (y == nullptr) return;
-
-    m.rotations++;
-
-    Node* x = right(y);
-    Node* z = parent(y);
-    if (z != nullptr) {
-        if (left(z) == y) {
-            z->left = x;
-        } else {
-            z->right = x;
-        }
-    }
-
-    y->set_right(x->left);
-    x->set_left(y);
-    x->parent = z;
-}
-
-void SearchTree::rot_right(Node* y, TreeMetrics& m) {
-    if (y == nullptr) return;
-
-    m.rotations++;
-
-    Node* x = left(y);
-    Node* z = parent(y);
-    if (z != nullptr) {
-        if (left(z) == y) {
-            z->left = x;
-        } else {
-            z->right = x;
-        }
-    }
-
-    y->set_left(x->right);
-    x->set_right(y);
-    x->parent = z;
 }
 
 void SearchTree::splay(Node* x, TreeMetrics& m) {
@@ -247,35 +271,84 @@ Node* SearchTree::move_root() {
     return r;
 }
 
-Node* SearchTree::parent(Node* n) {
+static void rot_left(Node* y, TreeMetrics& m) {
+    if (y == nullptr) return;
+
+    m.rotations++;
+
+    Node* x = right(y);
+    Node* z = parent(y);
+    if (z != nullptr) {
+        if (left(z) == y) {
+            z->left = x;
+        } else {
+            z->right = x;
+        }
+    }
+
+    y->set_right(x->left);
+    x->set_left(y);
+    x->parent = z;
+}
+
+static void rot_right(Node* y, TreeMetrics& m) {
+    if (y == nullptr) return;
+
+    m.rotations++;
+
+    Node* x = left(y);
+    Node* z = parent(y);
+    if (z != nullptr) {
+        if (left(z) == y) {
+            z->left = x;
+        } else {
+            z->right = x;
+        }
+    }
+
+    y->set_left(x->right);
+    x->set_right(y);
+    x->parent = z;
+}
+
+static Node* parent(Node* n) {
     return n == nullptr ? nullptr : n->parent;
 }
 
-Node* SearchTree::left(Node* n) {
+static Node* left(Node* n) {
     return n == nullptr ? nullptr : n->left;
 }
 
-Node* SearchTree::right(Node* n) {
+static Node* right(Node* n) {
     return n == nullptr ? nullptr : n->right;
 }
 
-Node* SearchTree::grandpa(Node* n) {
+static Node* grandpa(Node* n) {
     return parent(parent(n));
 }
 
-void SearchTree::display_node(Node* n, int indent) {
+static void display_node(Node* n, int indent) {
     if (n == nullptr) {
-        std::cout << std::string(indent, ' ') << "null\n";
+        std::cout << std::string(indent * 2, ' ') << "null\n";
         return;
     }
 
-    std::string s = std::format("[{}:{}]", n->key, n->value);
-
     if (n->right != nullptr) {
-        display_node(n->right, indent + s.length());
+        display_node(n->right, indent + 1);
     }
-    std::cout << std::string(indent, ' ') << s << '\n';
+    std::cout << std::string(indent, ' ')
+              << '[' << n->key << ':' << n->value << ']' << '\n';
     if (n->left != nullptr) {
-        display_node(n->left, indent + s.length());
+        display_node(n->left, indent + 1);
     }
+}
+
+static bool node_eq(Node* root1, Node* root2) {
+    if (root1 == nullptr || root2 == nullptr) {
+        return root1 == root2;
+    }
+    return root1->key == root2->key
+        && root1->value == root2->value
+        && node_eq(root1->left, root2->left)
+        && node_eq(root1->right, root2->right);
 }
