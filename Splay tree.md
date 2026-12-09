@@ -1,0 +1,48 @@
+## Introduction --> utility --> types --> history 
+
+
+![[Pasted image 20261023092758.png]]
+
+Introduction
+History = historical paper and sources, historical context, notes and curiosity `20%`
+
+___
+# splay trees
+The following paper present the notions of splay tree, analyzing how the latter works, examining the history and evaluating the complexity of the algorithms.
+First things first, the splay tree belongs to the family of the self-adjusting trees, also called self-balancing trees, which are data structures that automatically adjust their own shape whenever it is needed, usually each time we perform a search or when we modify the structure of the tree (e.g. with insertion or deletion).
+The splay tree is a structure developed by Daniel Dominic Sleator and Robert Endre Tarjan, as a self-adjusting binary search tree that does not require mantaining a rigid balancing structure or storing additional balancing information within each node.
+Furthermore, it differs from other types of trees such as B-tree, AVL trees and similars, by assuring an amortized time limit of $O(\log n)$ per operation on an arbitrary long sequence of operations in a node tree `n`.
+Precisely even though a single operation can take $O(n)$ in the worst case scenario, for a sequence of m operations the cost is at most $O(m \ \log n)$ and therefore the amortized, i.e. the averege time, is $O(\log n)$.
+The reason for such an evaluation is derived by the foundamental concept of splaying, from which the name "splay tree" also derives , a technique that moves a node `x` in the tree by a series of paired rotations.
+The fundamental characteristics of any splay tree are:
++ **Adaptive integrated behavior**: Without knowing a priori the global structure of the tree, spaly trees adapt to access patterns and achive several desirable efficiency properties without maintaining explicit balancing constraints.
++ **Simplicity and space saving**: the splay tree is benefited by a reduction in the use of pointers and by the deletion of balancing bits, gaining a lighter weight in terms of memory.
++ **Application versatility**: The splaying technique can be applied in multiple applications and algorithms, such as, for instance, in a lexicographical tree[^1].
++ **Property of conjecture**: It is conjectured that splay trees have dynamic optimality, meaning they are as efficient as any other dynamic binary search tree alghoritm,  up to a constant factor.
+[^1] A lexicographical tree is a tree-structure where each node contains a letter and any path from a root to a leaf characterize a string. Moreover children of each node are ordered by character so as to ensure lexicographical traversal.
+
+
+In general, traditional data structures has specific drawbacks:
+- **Balanced or constrained trees**: In this category, they can be found height-balanced trees,weight-balanced trees, B-trees ecc. and they garantees that in the worst case scenario we get a cost of $O(log \ n)$ per operation. Unfortunately though, they require more memory to handle the balancing and accesses.
+- **Static optimality search trees**: They garantee the minimum average time of access but have static access probabilities already known a priori.  Additionaly they present high levels costs for insertion and deletion of nodes because, since they are built aroud fixed probability distribution of search keys tailored around the already present structure of the tree, inserting or deleting one or more nodes change that exact structure for which the mathematical distribution probability was based on.
+- **Biased search trees**: They combine the average time of access of optimal trees with the fast update of balanced trees, but they have structural restrictions difficult to manage.
+- **Finger trees**: They perform fast accesses near fixed pointers, called "fingers",  yet, all the extra pointers need to be allocated and therefore the algotithm increases memory overhead.
+
+The following table shows pros and cons of auto-regulating structures like spaly trees...
+
+| Pros                  | Cons                    |
+| --------------------- | ----------------------- |
+| Amortized efficiency  | Frequent adjustments    |
+| Less memory used      | Single operational cost |
+| Conceptual simplicity |                         |
+
+___
+## Historical steps
+
+The concept of splay trees was first instroduced by the mathematicians and computer scientists Daniel Dominic Sleator and Robert Endre Tarjan at the 15th Annula ACM Symposium on Theory of Computing (STOC) at Boston in 1983, and then a more complete version was published in 1985 in the Journal of the Associative for Computing Machinery (JACM) with the paper "Self-Adjusting Binary Search Trees".
+
+Before Splay trees were invented programmers used other famous structures for handling memory problems and dynamic searches.
+These structures belongs to three main groups:
+- **Explicitly constrained and balanced trees**: AVL trees, Balanced weight trees and B-trees are all such structures that guarantees an execution time of $O(\log\ n)$ per operation using strict constraints and using a lot of memory resouces for storing extra information about height, weight. balancing ecc., for each node.  Furthermore they treated the acces frequency as the same for every node, resulting in an efficiency when, in a real world situation, the types of data accessed by a program are clustered in a specific point (meaning the probability of accesing a node near the last accessed one is higher than a general node distant from it).
+- **Static Optimal Search Trees and Biased Trees**: We can find optimal search  trees invented by Knuth, Hu and Tucker, and the biased trees developed by Bent, Sleator and tarjan and refined afterword by Feigenbaum and Tarjani. Optimal static trees reduce the amortized acces time at minimum, but only if the acces probabilities are fixed in time, known at priori and devoided from correlation in time.  In addition costs for insert and delete procedures are terribly high, leading to a structure with a lot of constraits and inefficiencies.  The biased search trees try to unify the average efficiency to dynamism but in contrast they introduce complex structural constraints.
+- **Finger Search Trees**: The computer scientist Leonidas John Guibas was the first to develop such structure in 1977 and then  Brown and Tarjan updated it just three years later in 1980. The structure is composed of a tree with a lot of pointers indicating different nodes in the structure, called "fingers" that effectively helped a lot when accessing nodes near a finger, but still the programmer must handle all the pointers of the tree which complicates the programming implementation.  Moreover all those "fingers" are logically stored in memory, increasing the weight of the program in a significant way.
