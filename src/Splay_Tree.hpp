@@ -40,10 +40,10 @@ struct Node {
 class SearchTree {
 public:
     SearchTree() noexcept {}
-    SearchTree(SearchTree&);
+    SearchTree(const SearchTree&);
     SearchTree(SearchTree&& t) { root = t.move_root(); }
 
-    SearchTree& operator=(SearchTree&);
+    SearchTree& operator=(const SearchTree&);
     SearchTree& operator=(SearchTree&& t) {
         clear();
         root = t.move_root();

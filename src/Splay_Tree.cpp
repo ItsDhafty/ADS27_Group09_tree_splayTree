@@ -19,7 +19,7 @@ static Node* grandpa(Node* n); // parent(parent(n));
 static void display_node(Node* n, int indent);
 static bool node_eq(Node* root1, Node* root2);
 
-SearchTree::SearchTree(SearchTree& t) {
+SearchTree::SearchTree(const SearchTree& t) {
     if (t.root == nullptr) {
         root = nullptr;
         return;
@@ -47,7 +47,7 @@ SearchTree::SearchTree(SearchTree& t) {
     }
 }
 
-SearchTree& SearchTree::operator=(SearchTree& t) {
+SearchTree& SearchTree::operator=(const SearchTree& t) {
     SearchTree newTree(t);
     clear();
     root = newTree.move_root();
