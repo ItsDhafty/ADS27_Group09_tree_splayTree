@@ -64,11 +64,12 @@ public:
 
     // Create a new `SearchTree` by joining `l` and `r`, assumes that the
     // smallest element in `r` is greater than the largest element in `l`.
-    static SearchTree join(SearchTree l, SearchTree r, heritage::TreeMetrics& m);
+    // `join` moves the nodes so `l` and `r` are emptied.
+    static SearchTree join(SearchTree& l, SearchTree& r, heritage::TreeMetrics& m);
     // Split a `SearchTree` where the left tree (first item in the pair)
     // contains all the nodes less than or equal to `pivot` and the right tree
     // contains the others.
-    // The original tree is cleared.
+    // The original tree becomes empty.
     std::pair<SearchTree, SearchTree> split(int pivot, heritage::TreeMetrics& m);
 
     // Access the node with key equal to `key`. If the node exists populate
@@ -88,12 +89,6 @@ private:
 
     Node* root{nullptr};
     SearchTree(Node *root) : root(root) {}
-
-    // Fill a buffer in order with root `r`.
-    static std::size_t inorder_part(Node* r, int* out_buf, std::size_t cap);
-
-    // Destroy a node.
-    static void destroy_tree_nodes(Node*& n);
 
     // Splay at node `x`.
     void splay(Node* x, heritage::TreeMetrics& m);

@@ -18,6 +18,7 @@ static Node* grandpa(Node* n); // parent(parent(n));
 
 static void display_node(Node* n, int indent);
 static bool node_eq(Node* root1, Node* root2);
+static std::size_t inorder_nodes(Node* r, int* out_buf, std::size_t cap);
 
 SearchTree::SearchTree(const SearchTree& t) {
     if (t.root == nullptr) {
@@ -86,19 +87,19 @@ bool SearchTree::remove(int key, int& out, TreeMetrics &m) {
         return false;
     }
 
-    Node* l = left(root);
-    Node* r = right(root);
+    SearchTree l = left(root);
+    SearchTree r = right(root);
     delete root;
-    SearchTree new_tree = join({l}, {r}, m);
+    SearchTree new_tree = join(l, r, m);
     root = new_tree.move_root();
     return true;
 }
 
-SearchTree SearchTree::join(SearchTree l, SearchTree r, TreeMetrics& m) {
+SearchTree SearchTree::join(SearchTree& l, SearchTree& r, TreeMetrics& m) {
     l.splay(l.max(), m);
 
     if (l.root == nullptr) {
-        return r;
+        return SearchTree{std::move(r)};
     }
 
     SearchTree res = std::move(l);
@@ -172,25 +173,8 @@ bool SearchTree::find(int key, int& out, TreeMetrics& m) {
     return false;
 }
 
-std::size_t SearchTree::inorder_part(Node* r, int* out_buf, std::size_t cap) {
-    if (r == nullptr) {
-        return 0;
-    }
-
-    std::size_t len = inorder_part(r->left, out_buf, cap);
-    // Reached capacity, stop.
-    if (len < cap) {
-        out_buf[len++] = r->key;
-    } else {
-        // Avoid underflow in the subtraction but still count all nodes.
-        cap = len;
-    }
-
-    return len + inorder_part(r->right, out_buf + len, cap - len);
-}
-
 std::size_t SearchTree::inorder(int* out_buf, std::size_t cap) const {
-    return inorder_part(root, out_buf, cap);
+    return inorder_nodes(root, out_buf, cap);
 }
 
 void SearchTree::clear() noexcept {
@@ -351,4 +335,21 @@ static bool node_eq(Node* root1, Node* root2) {
         && root1->value == root2->value
         && node_eq(root1->left, root2->left)
         && node_eq(root1->right, root2->right);
+}
+
+static size_t inorder_nodes(Node* r, int* out_buf, std::size_t cap) {
+    if (r == nullptr) {
+        return 0;
+    }
+
+    size_t len = inorder_nodes(r->left, out_buf, cap);
+    // Reached capacity, stop.
+    if (len < cap) {
+        out_buf[len++] = r->key;
+    } else {
+        // Avoid underflow in the subtraction but still count all nodes.
+        cap = len;
+    }
+
+    return len + inorder_nodes(r->right, out_buf + len, cap - len);
 }
