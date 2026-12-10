@@ -27,6 +27,93 @@ static heritage::TreeMetrics htm{};
 
 /*********************************** Tests ************************************/
 
+TEST(equality_of_empty) {
+    SearchTree t1{};
+    SearchTree t2{};
+    CHECK(t1 == t2);
+}
+
+TEST(equality) {
+    SearchTree t1 = new Node(
+        4, 14,
+        new Node(
+            2, 12,
+            new Node(
+                1, 11,
+                new Node(0, 10),
+                nullptr
+            ),
+            new Node(3, 13)
+        ),
+        new Node(
+            7, 17,
+            new Node(
+                5, 15,
+                nullptr,
+                new Node(6, 16)
+            ),
+            new Node(8, 18)
+        )
+    );
+
+    SearchTree t2 = new Node(
+        4, 14,
+        new Node(
+            2, 12,
+            new Node(
+                1, 11,
+                new Node(0, 10),
+                nullptr
+            ),
+            new Node(3, 13)
+        ),
+        new Node(
+            7, 17,
+            new Node(
+                5, 15,
+                nullptr,
+                new Node(6, 16)
+            ),
+            new Node(8, 18)
+        )
+    );
+
+    CHECK(t1 == t2);
+}
+
+TEST(copy_of_empty) {
+    SearchTree t{};
+    SearchTree copy = t;
+    CHECK(copy == t);
+}
+
+TEST(copy_constructor) {
+    SearchTree t = new Node(
+        4, 14,
+        new Node(
+            2, 12,
+            new Node(
+                1, 11,
+                new Node(0, 10),
+                nullptr
+            ),
+            new Node(3, 13)
+        ),
+        new Node(
+            7, 17,
+            new Node(
+                5, 15,
+                nullptr,
+                new Node(6, 16)
+            ),
+            new Node(8, 18)
+        )
+    );
+
+    SearchTree copy = t;
+    CHECK(copy == t);
+}
+
 TEST(insert_from_empty) {
     SearchTree t{};
     t.insert(1, 1, htm);
