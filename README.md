@@ -8,3 +8,9 @@ To compile and run the tests:
 ```
 $ make && ./build/test
 ```
+
+to build them with `-O2` optimization:
+
+```
+$ make optimized && ./build/otest
+```
