@@ -210,6 +210,62 @@ TEST(remove_leaf) {
     CHECK(out == 3);
 }
 
+TEST(join_both_empty) {
+    SearchTree t1{};
+    SearchTree t2{};
+
+    SearchTree result = SearchTree::join(t1, t2, htm);
+    CHECK(result == SearchTree{});
+}
+
+TEST(join_one_empty) {
+    SearchTree full1{};
+    full1.insert(1, 1, htm);
+    full1.insert(3, 3, htm);
+    full1.insert(2, 2, htm);
+    SearchTree full2 = full1;
+    SearchTree empty{};
+    int buf[3];
+
+    SearchTree empty_left = SearchTree::join(empty, full1, htm);
+    empty_left.inorder(buf, 3);
+    CHECK(buf[0] == 1);
+    CHECK(buf[1] == 2);
+    CHECK(buf[2] == 3);
+    CHECK(full1 == empty);
+
+    SearchTree empty_right = SearchTree::join(full2, empty, htm);
+    empty_right.inorder(buf, 3);
+    CHECK(buf[0] == 1);
+    CHECK(buf[1] == 2);
+    CHECK(buf[2] == 3);
+    CHECK(full2 == empty);
+}
+
+TEST(join_trees) {
+    SearchTree left{};
+    left.insert(3, 3, htm);
+    left.insert(2, 2, htm);
+    left.insert(1, 1, htm);
+    SearchTree right{};
+    left.insert(4, 4, htm);
+    left.insert(5, 5, htm);
+    left.insert(6, 6, htm);
+
+    SearchTree result = SearchTree::join(left, right, htm);
+    int buf[6];
+    result.inorder(buf, 6);
+    CHECK(buf[0] == 1);
+    CHECK(buf[1] == 2);
+    CHECK(buf[2] == 3);
+    CHECK(buf[3] == 4);
+    CHECK(buf[4] == 5);
+    CHECK(buf[5] == 6);
+
+    CHECK(left == SearchTree{});
+    CHECK(right == SearchTree{});
+}
+
 /************************ Test utility implementation *************************/
 
 bool testCheck(bool expr, const char* exprStr, int line) {
