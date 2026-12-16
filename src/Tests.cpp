@@ -266,6 +266,67 @@ TEST(join_trees) {
     CHECK(right == SearchTree{});
 }
 
+TEST(split_empty) {
+    SearchTree t{};
+    auto [l, r] = t.split(1, htm);
+
+    CHECK(l == SearchTree{});
+    CHECK(r == SearchTree{});
+}
+
+TEST(split_min_value) {
+    SearchTree t{};
+    t.insert(1, 1, htm);
+    t.insert(3, 3, htm);
+    t.insert(2, 2, htm);
+
+    auto [l, r] = t.split(1, htm);
+
+    SearchTree expectedL = new Node(1, 1);
+    SearchTree expectedR = new Node(2, 2, nullptr, new Node(3, 3));
+
+    CHECK(l == expectedL);
+    CHECK(r == expectedR);
+}
+
+TEST(split_mid_value) {
+    SearchTree t{};
+    t.insert(1, 1, htm);
+    t.insert(3, 3, htm);
+    t.insert(2, 2, htm);
+
+    auto [l, r] = t.split(2, htm);
+
+    SearchTree expectedL = new Node(2, 2, new Node(1, 1), nullptr);
+    SearchTree expectedR = new Node(3, 3);
+
+    CHECK(l == expectedL);
+    CHECK(r == expectedR);
+}
+
+TEST(split_max_value) {
+    SearchTree t{};
+    t.insert(1, 1, htm);
+    t.insert(3, 3, htm);
+    t.insert(2, 2, htm);
+
+    auto [l, r] = t.split(3, htm);
+
+    SearchTree expectedL = new Node(
+        3, 3,
+        new Node(
+            2, 2,
+            new Node(1, 1),
+            nullptr
+        ),
+        nullptr
+    );
+    SearchTree expectedR{};
+
+    CHECK(l == expectedL);
+    CHECK(r == expectedR);
+}
+
 /************************ Test utility implementation *************************/
 
 bool testCheck(bool expr, const char* exprStr, int line) {
