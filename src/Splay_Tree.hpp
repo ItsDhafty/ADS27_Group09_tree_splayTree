@@ -75,9 +75,11 @@ public:
     // Access the node with key equal to `key`. If the node exists populate
     // `out` with its value and return `true`, otherwise return `false`.
     bool find(int key, int& out, heritage::TreeMetrics& m);
-    // Fill a buffer with the keys in the tree in increasing order. Return the
-    // total number of nodes of the tree.
-    std::size_t inorder(int* out_buf, std::size_t cap) const;
+    // Fill a buffer with the keys in the tree in increasing order.
+    void inorder(int* out_buf, std::size_t cap) const;
+    // Get the number of nodes in the tree.
+    std::size_t size() const;
+
     // Remove all nodes from the tree.
     void clear() noexcept;
 

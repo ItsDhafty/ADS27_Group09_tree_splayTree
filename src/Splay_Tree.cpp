@@ -80,10 +80,8 @@ void SearchTree::insert(int key, int value, TreeMetrics& m) {
 bool SearchTree::remove(int key, int& out, TreeMetrics &m) {
     if (root == nullptr) return false;
 
-    find(key, out, m);
-
     m.key_compares++;
-    if (root->key != key) {
+    if (!find(key, out, m)) {
         return false;
     }
 
@@ -96,12 +94,10 @@ bool SearchTree::remove(int key, int& out, TreeMetrics &m) {
 }
 
 SearchTree SearchTree::join(SearchTree& l, SearchTree& r, TreeMetrics& m) {
-    l.splay(l.max(), m);
-
     if (l.root == nullptr) {
         return SearchTree{std::move(r)};
     }
-
+    l.splay(l.max(), m);
     SearchTree res = std::move(l);
     res.root->set_right(r.move_root());
     return res;
@@ -114,11 +110,10 @@ std::pair<SearchTree, SearchTree> SearchTree::split(int pivot, TreeMetrics& m) {
 
     int val;
     find(pivot, val, m);
-    val = root->key;
 
     SearchTree l, r;
     m.key_compares++;
-    if (val <= pivot) {
+    if (root->key <= pivot) {
         l.root = root;
         r.root = root->right;
         l.root->right = nullptr;
@@ -128,10 +123,10 @@ std::pair<SearchTree, SearchTree> SearchTree::split(int pivot, TreeMetrics& m) {
     } else {
         l.root = root->left;
         r.root = root;
+        r.root->left = nullptr;
         if (l.root != nullptr) {
             l.root->parent = nullptr;
         }
-        r.root->left = nullptr;
     }
 
     root = nullptr;
@@ -139,43 +134,47 @@ std::pair<SearchTree, SearchTree> SearchTree::split(int pivot, TreeMetrics& m) {
 }
 
 bool SearchTree::find(int key, int& out, TreeMetrics& m) {
-    out = 0;
-    if (root == nullptr) {
-        return false;
-    }
-
-    Node* prev_node = nullptr;
     Node* node = root;
+    bool found = false;
+    out = 0;
 
     size_t depth = 0;
 
     while (node != nullptr) {
         m.key_compares++;
         if (key == node->key) {
-            if (depth > m.max_depth) m.max_depth = depth;
-            splay(node, m);
             out = node->value;
-            return true;
+            found = true;
+            break;
         }
 
         depth++;
         m.key_compares++;
-        prev_node = node;
 
         if (key < node->key) {
-            node = node->left;
+            if (node->left)
+                node = node->left;
+            else
+                break;
         } else {
-            node = node->right;
+            if (node->right)
+                node = node->right;
+            else
+                break;
         }
     }
-    if (depth > m.max_depth) m.max_depth = depth;
 
-    splay(prev_node, m);
-    return false;
+    if (depth > m.max_depth) m.max_depth = depth;
+    splay(node, m);
+    return found;
 }
 
-std::size_t SearchTree::inorder(int* out_buf, std::size_t cap) const {
-    return inorder_nodes(root, out_buf, cap);
+void SearchTree::inorder(int* out_buf, std::size_t cap) const {
+    inorder_nodes(root, out_buf, cap);
+}
+
+std::size_t SearchTree::size() const {
+    return inorder_nodes(root, nullptr, 0);
 }
 
 void SearchTree::clear() noexcept {
@@ -257,7 +256,7 @@ Node* SearchTree::move_root() {
 }
 
 static void rot_left(Node* y, TreeMetrics& m) {
-    if (y == nullptr) return;
+    assert(y != nullptr);
 
     m.rotations++;
 
@@ -277,7 +276,7 @@ static void rot_left(Node* y, TreeMetrics& m) {
 }
 
 static void rot_right(Node* y, TreeMetrics& m) {
-    if (y == nullptr) return;
+    assert(y != nullptr);
 
     m.rotations++;
 
