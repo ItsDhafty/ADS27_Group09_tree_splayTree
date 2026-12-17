@@ -23,3 +23,24 @@ optimized: $(OPTIMIZED_TARGET)
 $(OPTIMIZED_TARGET): $(TEST_SRCS) $(TEST_HEADERS)
 	@mkdir -p $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) $(RELEASE_FLAGS) $(TEST_SRCS) -o $(OPTIMIZED_TARGET)
+
+# ******************* BENCHMARKS **********************
+
+BENCH_TARGET := $(BUILD_DIR)/bench
+BENCH_ASAN_TARGET := $(BUILD_DIR)/bench_asan
+BENCH_SRCS := src/Splay_Tree.cpp src/Benchmarks.cpp
+BENCH_FLAGS := -std=c++20 -Wall -Wextra -Wpedantic -Werror -O2 -DNDEBUG
+
+.PHONY: bench bench-asan
+
+bench: $(BENCH_TARGET)
+
+$(BENCH_TARGET): $(BENCH_SRCS) $(TEST_HEADERS)
+	@mkdir -p $(BUILD_DIR)
+	$(CXX) $(BENCH_FLAGS) $(BENCH_SRCS) -o $(BENCH_TARGET)
+
+bench-asan: $(BENCH_ASAN_TARGET)
+
+$(BENCH_ASAN_TARGET): $(BENCH_SRCS) $(TEST_HEADERS)
+	@mkdir -p $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $(RELEASE_FLAGS) $(BENCH_SRCS) -o $(BENCH_ASAN_TARGET)
