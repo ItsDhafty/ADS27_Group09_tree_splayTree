@@ -80,7 +80,7 @@ void SearchTree::insert(int key, int value, TreeMetrics& m) {
 bool SearchTree::remove(int key, int& out, TreeMetrics &m) {
     if (root == nullptr) return false;
 
-    m.key_compares++;
+    //m.key_compares++;   find() already counts all key comparisons
     if (!find(key, out, m)) {
         return false;
     }
