@@ -139,6 +139,7 @@ std::pair<SearchTree, SearchTree> SearchTree::split(int pivot, TreeMetrics& m) {
 }
 
 bool SearchTree::find(int key, int& out, TreeMetrics& m) {
+    out = 0;
     if (root == nullptr) {
         return false;
     }

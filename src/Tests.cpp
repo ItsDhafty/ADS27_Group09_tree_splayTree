@@ -327,6 +327,64 @@ TEST(split_max_value) {
     CHECK(r == expectedR);
 }
 
+TEST(find_in_empty) {
+    SearchTree t{};
+    int out;
+    bool found = t.find(1, out, htm);
+
+    CHECK(!found);
+}
+
+TEST(find_root) {
+    SearchTree t{};
+    t.insert(1, 4, htm);
+    t.insert(3, 6, htm);
+    t.insert(2, 5, htm);
+
+    int out;
+    bool found = t.find(2, out, htm);
+
+    CHECK(found);
+    CHECK(out == 5);
+}
+
+TEST(find_non_existant) {
+    SearchTree t{};
+    t.insert(1, 4, htm);
+    t.insert(3, 6, htm);
+    t.insert(2, 5, htm);
+
+    int out;
+    bool found = t.find(4, out, htm);
+    CHECK(!found);
+}
+
+TEST(find_min) {
+    SearchTree t{};
+    t.insert(1, 4, htm);
+    t.insert(3, 6, htm);
+    t.insert(2, 5, htm);
+
+    int out;
+    bool found = t.find(1, out, htm);
+
+    CHECK(found);
+    CHECK(out == 4);
+}
+
+TEST(find_max) {
+    SearchTree t{};
+    t.insert(1, 4, htm);
+    t.insert(3, 6, htm);
+    t.insert(2, 5, htm);
+
+    int out;
+    bool found = t.find(3, out, htm);
+
+    CHECK(found);
+    CHECK(out == 6);
+}
+
 /************************ Test utility implementation *************************/
 
 bool testCheck(bool expr, const char* exprStr, int line) {
