@@ -16,6 +16,8 @@ struct TrialResult {
     uint64_t checksum{0};
 };
 
+typedef unsigned int uint;
+
 // Runs 1 warm-up + `trials` measured runs; returns the median by elapsed_us.
 template <typename Fn>
 static TrialResult run_median(int trials, Fn&& fn, uint64_t& sink) {
@@ -35,7 +37,7 @@ static TrialResult run_median(int trials, Fn&& fn, uint64_t& sink) {
     return runs[runs.size() / 2];
 }
 
-static void print_row(const char* workload, int n, int ops,
+static void print_row(const char* workload, uint n, uint ops,
                       const TreeMetrics& m) {
     const double d_ops = static_cast<double>(ops);
     std::cout << workload << ',' << n << ',' << ops << ','
@@ -56,10 +58,10 @@ static SearchTree build_tree(const std::vector<int>& keys) {
 }
 
 int main() {
-    const int sizes[] = {1024, 4096, 16384, 65536, 262144};
-    const int trials = 5;
-    const int query_ops = 20000;
-    const int insert_ops = 1000;
+    const uint sizes[] = {1024, 4096, 16384, 65536, 262144};
+    const uint trials = 5;
+    const uint query_ops = 20000;
+    const uint insert_ops = 1000;
     const uint32_t base_seed = 42u;
 
     uint64_t sink = 0;
@@ -75,15 +77,15 @@ int main() {
     std::cout << "workload,n,ops,key_compares,rotations,max_depth,"
                  "node_allocs,elapsed_us,compares_per_op,us_per_op\n";
 
-    for (int n : sizes) {
+    for (uint n : sizes) {
         std::cerr << "Running n = " << n << " (~"
-                  << (static_cast<std::size_t>(n) * sizeof(Node)) / 1024
+                  << (n * sizeof(Node)) / 1024
                   << " KB)...\n";
 
         // Generate n distinct even keys {0, 2, ..., 2n-2} in fixed random order
-        std::vector<int> base_keys(static_cast<std::size_t>(n));
-        for (int i = 0; i < n; ++i) {
-            base_keys[static_cast<std::size_t>(i)] = i * 2;
+        std::vector<int> base_keys(n);
+        for (uint i = 0; i < n; ++i) {
+            base_keys[i] = i * 2;
         }
         std::mt19937 rng(base_seed);
         std::shuffle(base_keys.begin(), base_keys.end(), rng);
@@ -91,9 +93,11 @@ int main() {
         // 1. Uniform random lookups (comparisons, constant factors, cache scaling)
         {
             std::mt19937 q_rng(100u);
-            std::uniform_int_distribution<int> dist(0, n - 1);
-            std::vector<int> queries(static_cast<std::size_t>(query_ops));
-            for (int& q : queries) q = base_keys[static_cast<std::size_t>(dist(q_rng))];
+            std::uniform_int_distribution<uint> dist(0, n - 1);
+            std::vector<int> queries(query_ops);
+            for (int& q : queries) {
+                q = base_keys[dist(q_rng)];
+            }
 
             auto res = run_median(trials, [&]() {
                 SearchTree t = build_tree(base_keys);
@@ -102,7 +106,9 @@ int main() {
                 {
                     ScopedTimer timer(r.metrics.elapsed_us);
                     for (int q : queries) {
-                        if (t.find(q, out, r.metrics)) r.checksum += static_cast<uint64_t>(out);
+                        if (t.find(q, out, r.metrics)) {
+                            r.checksum += static_cast<uint64_t>(out);
+                        }
                     }
                 }
                 return r;
@@ -113,15 +119,15 @@ int main() {
         // 2. Skewed lookups: 90% hit 1% hot keys (memory locality & splaying)
         {
             std::mt19937 q_rng(200u);
-            const int hot_count = std::max(1, n / 100);
-            std::uniform_int_distribution<int> hot_dist(0, hot_count - 1);
-            std::uniform_int_distribution<int> all_dist(0, n - 1);
-            std::uniform_int_distribution<int> pct(0, 99);
+            const uint hot_count = std::max(1u, n / 100);
+            std::uniform_int_distribution<uint> hot_dist(0, hot_count - 1);
+            std::uniform_int_distribution<uint> all_dist(0, n - 1);
+            std::uniform_int_distribution<uint> pct(0, 99);
 
-            std::vector<int> queries(static_cast<std::size_t>(query_ops));
+            std::vector<int> queries(query_ops);
             for (int& q : queries) {
-                int idx = (pct(q_rng) < 90) ? hot_dist(q_rng) : all_dist(q_rng);
-                q = base_keys[static_cast<std::size_t>(idx)];
+                uint idx = (pct(q_rng) < 90) ? hot_dist(q_rng) : all_dist(q_rng);
+                q = base_keys[idx];
             }
 
             auto res = run_median(trials, [&]() {
@@ -131,7 +137,9 @@ int main() {
                 {
                     ScopedTimer timer(r.metrics.elapsed_us);
                     for (int q : queries) {
-                        if (t.find(q, out, r.metrics)) r.checksum += static_cast<uint64_t>(out);
+                        if (t.find(q, out, r.metrics)) {
+                            r.checksum += static_cast<uint64_t>(out);
+                        }
                     }
                 }
                 return r;
@@ -146,8 +154,8 @@ int main() {
                 TrialResult r;
                 {
                     ScopedTimer timer(r.metrics.elapsed_us);
-                    for (int i = 0; i < insert_ops; ++i) {
-                        int k = base_keys[static_cast<std::size_t>(i)] + 1;
+                    for (uint i = 0; i < insert_ops; ++i) {
+                        int k = base_keys[i] + 1;
                         t.insert(k, k, r.metrics);
                     }
                 }
@@ -161,8 +169,8 @@ int main() {
                 TrialResult r;
                 {
                     ScopedTimer timer(r.metrics.elapsed_us);
-                    for (int i = 0; i < insert_ops; ++i) {
-                        int k = base_keys[static_cast<std::size_t>(i)];
+                    for (uint i = 0; i < insert_ops; ++i) {
+                        int k = base_keys[i];
                         t.insert(k, k + 1, r.metrics);
                     }
                 }
@@ -179,7 +187,9 @@ int main() {
                 TrialResult r;
                 {
                     ScopedTimer timer(r.metrics.elapsed_us);
-                    for (int i = 0; i < n; ++i) t.insert(i, i, r.metrics);
+                    for (uint i = 0; i < n; ++i) {
+                        t.insert(i, i, r.metrics);
+                    }
                 }
                 r.checksum = r.metrics.node_allocs;
                 return r;
@@ -189,13 +199,15 @@ int main() {
             auto res_worst = run_median(trials, [&]() {
                 SearchTree t;
                 TreeMetrics setup_m;
-                for (int i = 0; i < n; ++i) t.insert(i, i, setup_m);
+                for (uint i = 0; i < n; ++i) t.insert(i, i, setup_m);
 
                 TrialResult r;
                 int out = 0;
                 {
                     ScopedTimer timer(r.metrics.elapsed_us);
-                    if (t.find(0, out, r.metrics)) r.checksum += static_cast<uint64_t>(out);
+                    if (t.find(0, out, r.metrics)) {
+                        r.checksum += static_cast<uint64_t>(out);
+                    }
                 }
                 return r;
             }, sink);
