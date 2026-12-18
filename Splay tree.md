@@ -37,6 +37,47 @@ The following table shows pros and cons of auto-regulating structures like spaly
 | Conceptual simplicity |                         |
 
 ___
+## Different applications for Spaly trees
+The first interesting application of splay trees is in lexicographical search trees, that are data structures designed to store and retrive strings composed of a series of symbols belonging to a defined alphabet.
+The organization of such structure is done by examining the combination of strings rather than relaying on individual keys.
+For instance if we consider teh words cat and car, it is trivial to notice they share the same prefix "ca", therefore a lexicographic seach tree allows strings t obe organized according to their prefixes and the alphabetical order of characters.
+These characteristics are inportant when searching for a string since we can compare its characters progressively rather than analyzing the string as a single key.
+According to Sleator and Tarjan a lexicographic tree is aternary tree, meaning each node can have at most three children, left child, middle child and right child.
+The steps of a search for a string $\sigma$ starting at position $i$
+ - If the symbol $\sigma(i)$ is less than the symbol stored in $x$, move to `left(x)`.
+ - If $\sigma(i)$ is greater than the symbol in $x$, move to `right(x)`.
+ - If $\sigma(i)$ equals the symbol in $x$ and $i$ is not the last position of the string, move to `middle(x)`  increasing $i$ by one.
+ - If $\sigma(i)$ matches the symbol in $x$ and is the last characteer of the string, the search terminates succesfully if $x$ is a  terminal node and fails if it is not.
+Where a terminal node indicates that the string formed till the current node is a valid string (e.g. the node "t" after the previous "c" and "a" is a terminal node forming the valid string "cat" as weel as the subsequent possible "s" forming "cats").
+In this algorithm the time for an access is bounded by the lenght of the string and the number of left and right edges traversed.
+ In order to minimize the latter, the depth of the solid subtree (concept that is explained below) must be small.
+
+Although lexicographic search trees are ternary, they can be interpreted as a collection of interconnected binary search trees, in fact if we consider just the left and right children the structure behave like a binary search tree.
+Sleator and Tarjan called those structures solid subtrees and the middle child called dashed edge.
+At the end a lexicographic search tree can be interpreted as a hierarchy of binary search trees connected through middle edges, and therefore techniques that are valid for binary trees now they can be extended for the lexicographic trees, such as the splaying tecnique.
+Specifically the authors Sleator and Tarjan explained that rotations can be applied to the the binary search tree components without altering the middle child relationships, therefore after an access, splaying can be applied within the relevant solid subtrees, and rotations reorganize the left-right relationships corrrectly.
+The splaying mechanism for lexicographi trees in more detail, exploit the traditional splay addding the rule that whenever $x$ becomes a middle child, continue splaying from its parent $p(x)$ instead of $x$.
+
+Another interesting application of splay trees can be found in link/cut trees, also called dynamic trees, which are data structure designed to mantain a collection of rooted trees, called forest, where connections can change over time.
+While a common binary search trees focus on searching ordered keys, a link/cut tree purpose is to mantain node's relationship.
+It's main characteristics are:
+-  connnect previously disconnecteed trees.
+- Disconnects parts of an existing tree.
+- Retrive information about nodes and paths.
+- Update information associated with paths.
+These operations can be performed even without reconstructing the entire tree after every modification.
+It is inportant to note that such structures can have more than two children per node, therefore they are not necesseraly binary.
+The original paper describes six foundamental supported operations:
+- `find cost(n)` : Find the cost for the node $n$.
+- `find root(n)` : Find the root of the tree containing the node $n$
+-  `find min(n)`: Find the node of minimum cost along the path from $n$ to the root $r$ of its tree.
+- `add cost(n, x)` : Add the number $x$ to the cosgt of every node on the path from $n$ to the root $r$ .
+- `link(n, m)` : Add an edge from $n$ to $m$, making $n$  a child of $m$ (assumed $n$ is the root of one tree and $m$ belongs to another)
+- `cut(n)` : Delete the edge between $n$ and its parent, splitting the tree in two subtrees
+
+The inplementation of a cut/link tree is formed by two actualt structures; The actual tree composed of nodes and the logical ralationships that are to be preserved, and a virtual tree with the exact same nodes but different connections that vary in order to support efficient operations using splaying.
+In the original inplementation, the virtual tree is composed of solid subtrees where each of them represents a path in the actual tree.
+___
 ## Historical steps
 
 The concept of splay trees was first instroduced by the mathematicians and computer scientists Daniel Dominic Sleator and Robert Endre Tarjan at the 15th Annula ACM Symposium on Theory of Computing (STOC) at Boston in 1983, and then a more complete version was published in 1985 in the Journal of the Associative for Computing Machinery (JACM) with the paper "Self-Adjusting Binary Search Trees".
