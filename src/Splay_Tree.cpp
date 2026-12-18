@@ -1,4 +1,6 @@
 #include <cassert>
+#include <iostream>
+#include <string>
 #include "Splay_Tree.hpp"
 
 using namespace heritage;
