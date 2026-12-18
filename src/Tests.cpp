@@ -4,6 +4,8 @@
 #define SPLAY_TREE_TEST
 #include "Splay_Tree.hpp"
 
+using heritage::TreeMetrics;
+
 #define TEST(name) void name(); AddTest test_##name(#name, name); void name()
 #define CHECK(expr) testCheck((expr), #expr, __LINE__)
 
@@ -22,8 +24,6 @@ struct AddTest {
 
 bool testCheck(bool expr, const char* exprStr, int line);
 bool failed = false;
-
-static heritage::TreeMetrics htm{};
 
 /*********************************** Tests ************************************/
 
@@ -116,18 +116,23 @@ TEST(copy_constructor) {
 
 TEST(insert_from_empty) {
     SearchTree t{};
-    t.insert(1, 1, htm);
+    TreeMetrics tm{};
+    t.insert(1, 1, tm);
 
     SearchTree expected = new Node(1, 1);
 
     CHECK(t == expected);
+    CHECK(tm.node_allocs == 1);
+    CHECK(tm.rotations == 0);
 }
 
 TEST(insert_in_order) {
     SearchTree t{};
-    t.insert(1, 1, htm);
-    t.insert(2, 2, htm);
-    t.insert(3, 3, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 1, tm);
+    t.insert(2, 2, tm);
+    t.insert(3, 3, tm);
 
     SearchTree expected = new Node(
         3, 3,
@@ -140,13 +145,17 @@ TEST(insert_in_order) {
     );
 
     CHECK(t == expected);
+    CHECK(tm.node_allocs == 3);
+    CHECK(tm.rotations == 0);
 }
 
 TEST(insert_reverse_order) {
     SearchTree t{};
-    t.insert(3, 3, htm);
-    t.insert(2, 2, htm);
-    t.insert(1, 1, htm);
+    TreeMetrics tm{};
+
+    t.insert(3, 3, tm);
+    t.insert(2, 2, tm);
+    t.insert(1, 1, tm);
 
     SearchTree expected = new Node(
         1, 1,
@@ -159,82 +168,98 @@ TEST(insert_reverse_order) {
     );
 
     CHECK(t == expected);
+    CHECK(tm.node_allocs == 3);
+    CHECK(tm.rotations == 0);
 }
 
 TEST(change_value) {
     SearchTree t{};
-    t.insert(1, 1, htm);
-    t.insert(1, 2, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 1, tm);
+    t.insert(1, 2, tm);
 
     SearchTree expected = new Node(1, 2);
 
     CHECK(t == expected);
+    CHECK(tm.node_allocs == 1);
 }
 
 TEST(remove_from_empty) {
     SearchTree t{};
+    TreeMetrics tm{};
+
     int dummy;
-    CHECK(!t.remove(1, dummy, htm));
+    CHECK(!t.remove(1, dummy, tm));
 }
 
 TEST(remove_only_root) {
     SearchTree t{};
-    t.insert(1, 2, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 2, tm);
     int out;
-    CHECK(t.remove(1, out, htm));
+    CHECK(t.remove(1, out, tm));
     CHECK(out == 2);
     CHECK(t.root == nullptr);
 }
 
 TEST(remove_root_with_children) {
     SearchTree t{};
-    t.insert(1, 1, htm);
-    t.insert(3, 3, htm);
-    t.insert(2, 2, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 1, tm);
+    t.insert(3, 3, tm);
+    t.insert(2, 2, tm);
 
     if (CHECK(t.root->key == 2)) {
         int out;
-        CHECK(t.remove(2, out, htm));
+        CHECK(t.remove(2, out, tm));
         CHECK(out == 2);
     }
 }
 
 TEST(remove_leaf) {
     SearchTree t{};
-    t.insert(1, 1, htm);
-    t.insert(3, 3, htm);
-    t.insert(2, 2, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 1, tm);
+    t.insert(3, 3, tm);
+    t.insert(2, 2, tm);
 
     int out;
-    CHECK(t.remove(3, out, htm));
+    CHECK(t.remove(3, out, tm));
     CHECK(out == 3);
 }
 
 TEST(join_both_empty) {
     SearchTree t1{};
     SearchTree t2{};
+    TreeMetrics tm{};
 
-    SearchTree result = SearchTree::join(t1, t2, htm);
+    SearchTree result = SearchTree::join(t1, t2, tm);
     CHECK(result == SearchTree{});
 }
 
 TEST(join_one_empty) {
     SearchTree full1{};
-    full1.insert(1, 1, htm);
-    full1.insert(3, 3, htm);
-    full1.insert(2, 2, htm);
+    TreeMetrics tm{};
+
+    full1.insert(1, 1, tm);
+    full1.insert(3, 3, tm);
+    full1.insert(2, 2, tm);
     SearchTree full2 = full1;
     SearchTree empty{};
     int buf[3];
 
-    SearchTree empty_left = SearchTree::join(empty, full1, htm);
+    SearchTree empty_left = SearchTree::join(empty, full1, tm);
     empty_left.inorder(buf, 3);
     CHECK(buf[0] == 1);
     CHECK(buf[1] == 2);
     CHECK(buf[2] == 3);
     CHECK(full1 == empty);
 
-    SearchTree empty_right = SearchTree::join(full2, empty, htm);
+    SearchTree empty_right = SearchTree::join(full2, empty, tm);
     empty_right.inorder(buf, 3);
     CHECK(buf[0] == 1);
     CHECK(buf[1] == 2);
@@ -244,15 +269,17 @@ TEST(join_one_empty) {
 
 TEST(join_trees) {
     SearchTree left{};
-    left.insert(3, 3, htm);
-    left.insert(2, 2, htm);
-    left.insert(1, 1, htm);
-    SearchTree right{};
-    left.insert(4, 4, htm);
-    left.insert(5, 5, htm);
-    left.insert(6, 6, htm);
+    TreeMetrics tm{};
 
-    SearchTree result = SearchTree::join(left, right, htm);
+    left.insert(3, 3, tm);
+    left.insert(2, 2, tm);
+    left.insert(1, 1, tm);
+    SearchTree right{};
+    left.insert(4, 4, tm);
+    left.insert(5, 5, tm);
+    left.insert(6, 6, tm);
+
+    SearchTree result = SearchTree::join(left, right, tm);
     int buf[6];
     result.inorder(buf, 6);
     CHECK(buf[0] == 1);
@@ -268,7 +295,9 @@ TEST(join_trees) {
 
 TEST(split_empty) {
     SearchTree t{};
-    auto [l, r] = t.split(1, htm);
+    TreeMetrics tm{};
+
+    auto [l, r] = t.split(1, tm);
 
     CHECK(l == SearchTree{});
     CHECK(r == SearchTree{});
@@ -276,11 +305,13 @@ TEST(split_empty) {
 
 TEST(split_min_value) {
     SearchTree t{};
-    t.insert(1, 1, htm);
-    t.insert(3, 3, htm);
-    t.insert(2, 2, htm);
+    TreeMetrics tm{};
 
-    auto [l, r] = t.split(1, htm);
+    t.insert(1, 1, tm);
+    t.insert(3, 3, tm);
+    t.insert(2, 2, tm);
+
+    auto [l, r] = t.split(1, tm);
 
     SearchTree expectedL = new Node(1, 1);
     SearchTree expectedR = new Node(2, 2, nullptr, new Node(3, 3));
@@ -291,11 +322,13 @@ TEST(split_min_value) {
 
 TEST(split_mid_value) {
     SearchTree t{};
-    t.insert(1, 1, htm);
-    t.insert(3, 3, htm);
-    t.insert(2, 2, htm);
+    TreeMetrics tm{};
 
-    auto [l, r] = t.split(2, htm);
+    t.insert(1, 1, tm);
+    t.insert(3, 3, tm);
+    t.insert(2, 2, tm);
+
+    auto [l, r] = t.split(2, tm);
 
     SearchTree expectedL = new Node(2, 2, new Node(1, 1), nullptr);
     SearchTree expectedR = new Node(3, 3);
@@ -306,11 +339,13 @@ TEST(split_mid_value) {
 
 TEST(split_max_value) {
     SearchTree t{};
-    t.insert(1, 1, htm);
-    t.insert(3, 3, htm);
-    t.insert(2, 2, htm);
+    TreeMetrics tm{};
 
-    auto [l, r] = t.split(3, htm);
+    t.insert(1, 1, tm);
+    t.insert(3, 3, tm);
+    t.insert(2, 2, tm);
+
+    auto [l, r] = t.split(3, tm);
 
     SearchTree expectedL = new Node(
         3, 3,
@@ -329,60 +364,104 @@ TEST(split_max_value) {
 
 TEST(find_in_empty) {
     SearchTree t{};
+    TreeMetrics tm{};
+
     int out;
-    bool found = t.find(1, out, htm);
+    bool found = t.find(1, out, tm);
 
     CHECK(!found);
+    CHECK(tm.key_compares == 0);
+    CHECK(tm.rotations == 0);
 }
 
 TEST(find_root) {
     SearchTree t{};
-    t.insert(1, 4, htm);
-    t.insert(3, 6, htm);
-    t.insert(2, 5, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 4, tm);
+    t.insert(3, 6, tm);
+    t.insert(2, 5, tm);
+    tm.reset();
 
     int out;
-    bool found = t.find(2, out, htm);
+    bool found = t.find(2, out, tm);
 
     CHECK(found);
     CHECK(out == 5);
+    CHECK(tm.key_compares == 1);
+    CHECK(tm.rotations == 0);
 }
 
 TEST(find_non_existant) {
     SearchTree t{};
-    t.insert(1, 4, htm);
-    t.insert(3, 6, htm);
-    t.insert(2, 5, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 4, tm);
+    t.insert(3, 6, tm);
+    t.insert(2, 5, tm);
+    tm.reset();
 
     int out;
-    bool found = t.find(4, out, htm);
+    bool found = t.find(4, out, tm);
+
     CHECK(!found);
+    CHECK(tm.key_compares == 4);
+    CHECK(tm.rotations == 1);
 }
 
 TEST(find_min) {
     SearchTree t{};
-    t.insert(1, 4, htm);
-    t.insert(3, 6, htm);
-    t.insert(2, 5, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 4, tm);
+    t.insert(3, 6, tm);
+    t.insert(2, 5, tm);
+    tm.reset();
 
     int out;
-    bool found = t.find(1, out, htm);
+    bool found = t.find(1, out, tm);
 
     CHECK(found);
     CHECK(out == 4);
+    CHECK(tm.key_compares == 3);
+    CHECK(tm.rotations == 1);
 }
 
 TEST(find_max) {
     SearchTree t{};
-    t.insert(1, 4, htm);
-    t.insert(3, 6, htm);
-    t.insert(2, 5, htm);
+    TreeMetrics tm{};
+
+    t.insert(1, 4, tm);
+    t.insert(3, 6, tm);
+    t.insert(2, 5, tm);
+    tm.reset();
 
     int out;
-    bool found = t.find(3, out, htm);
+    bool found = t.find(3, out, tm);
 
     CHECK(found);
     CHECK(out == 6);
+    CHECK(tm.key_compares == 3);
+    CHECK(tm.rotations == 1);
+}
+
+TEST(inorder_tree) {
+    SearchTree t{};
+    TreeMetrics tm{};
+
+    constexpr int size = 100;
+
+    for (int i = 0; i < size; i++) {
+        int v = (i + 50) % size;
+        t.insert(v, v, tm);
+    }
+
+    int buf[size];
+    t.inorder(buf, sizeof(buf) / sizeof(*buf));
+
+    for (int i = 0; i < size; i++) {
+        CHECK(buf[i] == i);
+    }
 }
 
 /************************ Test utility implementation *************************/
