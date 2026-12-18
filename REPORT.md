@@ -118,27 +118,26 @@ end
 
 procedure find(t: Tree, v: int) -> (bool, int)
     n := root(t)
+    last := null
     result := (false, 0)
 
     while n != null do
+        last := n
         if key(n) = v then
             result := (true, value(n))
             break
         else if v < key(n) then
-            if left(n) = null then
-                break
-            else
-                n := left(n)
-            end
+            n := left(n)
         else
-            if right(n) = null then
-                break
-            else
-                n := right(n)
+            n := right(n)
         end
     end
 
-    splay(t, n)
+    if n = null then
+        splay(t, last)
+    else
+        splay(t, n)
+    end
     return result
 end
 

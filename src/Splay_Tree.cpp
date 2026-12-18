@@ -136,12 +136,14 @@ std::pair<SearchTree, SearchTree> SearchTree::split(int pivot, TreeMetrics& m) {
 
 bool SearchTree::find(int key, int& out, TreeMetrics& m) {
     Node* node = root;
+    Node* last = nullptr;
     bool found = false;
     out = 0;
 
     size_t depth = 0;
 
     while (node != nullptr) {
+        last = node;
         m.key_compares++;
         if (key == node->key) {
             out = node->value;
@@ -153,20 +155,18 @@ bool SearchTree::find(int key, int& out, TreeMetrics& m) {
         m.key_compares++;
 
         if (key < node->key) {
-            if (node->left)
-                node = node->left;
-            else
-                break;
+            node = node->left;
         } else {
-            if (node->right)
-                node = node->right;
-            else
-                break;
+            node = node->right;
         }
     }
 
     if (depth > m.max_depth) m.max_depth = depth;
-    splay(node, m);
+    if (node == nullptr) {
+        splay(last, m);
+    } else {
+        splay(node, m);
+    }
     return found;
 }
 
