@@ -263,8 +263,6 @@ end
 
 ## Evaluation
 
-10% Asymptotic analysis vs. experimental measures.
-
 ### Asymptotic analysis
 
 All bounds are derived under the unit-cost RAM model. Keys and values are 
@@ -273,7 +271,7 @@ fixed-size `int` words, so every elementary operation is assumed to take $\Theta
 Let $n$ be the number of nodes currently stored in the tree, and let $h$ be its 
 height, defined as the number of edges on the longest path from the root to a leaf 
 (with $h = 0$ for a single node). The splay tree shape can range from a near-complete
-binary tree ($h = \Theta(\log n)$) to a degenerate chain ($h = n - 1 = \Theta(n)$).
+binary tree ( $h = \Theta(\log n)$ ) to a degenerate chain ( $h = n - 1 = \Theta(n)$ ).
 
 #### Time Complexity
 
@@ -282,18 +280,18 @@ Operations under examination are:
 - Rotations (`rot_left`, `rot_right`) and Node Accessors (`parent`, `left`, `right`, `grandpa`):
 every call updates or inspects a fixed number of pointers, running in $\Theta(1)$ worst-case time.
 - `min`, `max`: Follow a single downward spine iteratively, taking $O(h + 1)$ time.
-    - *Best case:* $\Theta(1)$, the tree is empty or the root has no child in the search direction.
-    - *Worst case:* $\Theta(n)$, the tree is a single-sided chain of height $n - 1$.
+    - *Best case:* $\Theta(1)$ , the tree is empty or the root has no child in the search direction.
+    - *Worst case:* $\Theta(n)$ , the tree is a single-sided chain of height $n - 1$.
 - `splay(x)`: Moves node `x` from depth $d$ to the root using an iterative loop of zig, zig-zig,
 and zig-zag steps. Each single rotation reduces $d$ by $1$ and each double rotation reduces
 $d$ by $2$, executing $d$ rotations in total for $\Theta(d + 1) = O(h + 1)$ time per call.
-    - *Best case:* $\Theta(1)$, when `x` is `nullptr` or already the root ($d = 0$).
-    - *Worst case (single operation):* $\Theta(n)$, when splaying the deepest node of a chain ($d = n - 1$).
+    - *Best case:* $\Theta(1)$, when `x` is `nullptr` or already the root ( $d = 0$ ).
+    - *Worst case (single operation):* $\Theta(n)$, when splaying the deepest node of a chain ( $d = n - 1$ ).
 - `find`: Performs an iterative BST descent of length $d \le h$ followed by `splay` on the 
 matched node (or the last visited node). By the summation rule, its single-operation cost 
-is $\Theta(d + 1) = O(h + 1)$.
-    - *Best case:* $\Theta(1)$, the tree is empty or the searched key is at the root.
-    - *Worst case (single operation):* $\Theta(n)$, when descending and splaying from the bottom 
+is $\Theta(d + 1) = O(h + 1)$ .
+    - *Best case:* $\Theta(1)$ , the tree is empty or the searched key is at the root.
+    - *Worst case (single operation):* $\Theta(n)$ , when descending and splaying from the bottom 
     of a degenerate chain.
     - *Amortized case (sequence of operations):* $O(\log n)$ per operation. Over a sequence of
     $m$ operations starting from an empty tree, the total time is $O(m \log n)$.
@@ -309,12 +307,12 @@ and `r` ($\Theta(1)$).
     - *Best case:* $\Theta(1)$.
     - *Worst case (single operation):* $\Theta(n)$, when `split` descends a full chain.
     - *Amortized case:* $O(\log n)$ per operation.
-- Deletion (`remove`): Calls `find(key)` ($\Theta(d + 1)$), frees the root ($\Theta(1)$),
+- Deletion (`remove`): Calls `find(key)` ( $\Theta(d + 1)$ ), frees the root ( $\Theta(1)$ ),
 and calls `join(l, r)`. By the summation rule, it runs in $\Theta(1)$ best case, $\Theta(n)$
 single-operation worst case, and $O(\log n)$ amortized.
 - `clear()`: Destroys all nodes iteratively using `parent` pointers without recursion. 
 Each edge is traversed at most twice (down and back up) and each node is deleted once,
-giving $\Theta(n)$ time ($\Theta(1)$ on an empty tree).
+giving $\Theta(n)$ time ( $\Theta(1)$ on an empty tree).
 - `inorder()` and `size()`: Both run in $\Theta(n)$ time in all cases.
 - `SearchTree(const SearchTree&)`, `operator=`: Walk the source tree iteratively via 
 `parent` pointers, visiting each node a constant number of times and allocating one 
@@ -325,7 +323,7 @@ best case and $\Theta(n)$ worst case.
 #### Space Complexity
 
 Each `Node` stores two `int` fields and three pointers, with no balancing metadata. 
-Storing $n$ entries therefore requires **$\Theta(n)$** heap space.
+Storing $n$ entries therefore requires $\Theta(n)$ heap space.
 
 Because `find`, `splay`, `min`, `max`, `split`, `join`, `insert`, `remove`, `clear`, 
 and the copy constructor are all implemented iteratively using `parent` pointers, they
@@ -357,68 +355,68 @@ safety and leak-free destruction were verified separately with AddressSanitizer 
 L1 dcache: 32 KB, L2 cache: 256 KB, L3 cache: 6 MB.
 Product: macOS 13.7.4, build 22H420.
 
-We ran 8 distinct workloads, each measured at 5 different tree sizes ($n = 1{,}024,\;
-4{,}096,\; 16{,}384,\; 65{,}536,\; 262{,}144$). Each case uses fixed `mt19937` seeds 
+We ran 8 distinct workloads, each measured at 5 different tree sizes ( $n = 1{,}024,\;
+4{,}096,\; 16{,}384,\; 65{,}536,\; 262{,}144$ ). Each case uses fixed `mt19937` seeds 
 (base `42`), times only the target operations (excluding setup), and reports the median 
 of 5 trials (after 1 warm-up) alongside `TreeMetrics` counters.
 
 #### Comparisons, Constant Factors, Memory Access
 
 **Logarithmic scaling** (`uniform_find`): Across 20,000 random lookups, comparisons
-grow linearly with $\log_2 n$, from $23.89$ ($n = 1{,}024$) to $49.14$ ($n = 262{,}144$,
-~$+6$ per $4\times$ growth in $n$). Rotations follow $\text{compares} = 2 \cdot \text{rotations} 
+grow linearly with $\log_2 n$, from $23.89$ ( $n = 1{,}024$) to $49.14$ ( $n = 262{,}144$,
+~ $+6$ per $4\times$ growth in $n$). Rotations follow $\text{compares} = 2 \cdot \text{rotations} 
 + 1$ ($11.45 \to 24.07$), confirming the $O(\log n)$ amortized bound independently of hardware.
 
 **Cache effects** (`uniform_find`): While comparisons grow $2.06\times$, time per lookup
-grows **$3.86\times$**, nearly doubling cost per comparison ($10.0 \to 18.8\text{ ns}$).
+grows $3.86\times$, nearly doubling cost per comparison ( $10.0 \to 18.8\text{ ns}$).
 Once nodes exceed the 256 KB L2 and 6 MB L3 caches, pointer-chasing misses inflate the 
 constant factor beyond the unit-cost RAM model.
 
 **Access locality** (`skewed_find`): Querying 1% of keys 90% of the time cuts comparisons
 by $2.85\times$ ($n = 1{,}024$) to $1.46\times$ ($n = 262{,}144$), with an even larger time
-speedup (**$3.15\times$** to **$2.11\times$**; $12.9\text{ ns/compare}$ at $n = 262{,}144$).
+speedup ( $3.15\times$ to $2.11\times$; $12.9\text{ns/compare}$ at $n = 262{,}144$).
 Splaying keeps hot nodes near the root and in cache, though the gain narrows as the 1% 
 hot set grows ($10 \to 2{,}621$ keys). 
 
 #### Allocation Overhead
 
 **New insertions vs. updates (`insert_new` vs. `insert_update`):** Inserting 1,000 new 
-keys takes $0.447$–$1.260\ \mu\text{s/op}$ versus $0.264$–$0.997\ \mu\text{s/op}$ for updates,
-a $+26\%$ to $+69\%$ gap ($+0.165$–$0.263\ \mu\text{s/op}$). Absent keys always descend to a
-leaf ($+10$–$12$ comparisons, $+4.6$–$5.3$ rotations), and `insert_new` also pays 
+keys takes $0.447$– $1.260\ \mu\text{s/op}$ versus $0.264$– $0.997\ \mu\text{s/op}$ for updates,
+a $+26\%$ to $+69\%$ gap ( $+0.165$– $0.263\ \mu\text{s/op}$). Absent keys always descend to a
+leaf ( $+10$– $12$ comparisons, $+4.6$– $5.3$ rotations), and `insert_new` also pays 
 for `new Node` (`node_allocs = 1000` vs. $0$), raising cost per comparison 
-($11.4$–$18.3\text{ ns}$ vs. $9.1$–$17.4\text{ ns}$) beyond the $\Theta(1)$ RAM assumption.
+( $11.4$– $18.3\text{ ns}$ vs. $9.1$– $17.4\text{ ns}$) beyond the $\Theta(1)$ RAM assumption.
 
 **Allocation at minimal tree work (`sorted_insert`):** Ascending inserts perform only $4$
-comparisons and $0$ rotations per node, yet take $91$–$103\text{ ns/op}$ 
-(~$24\text{ ns/compare}$, over $2\times$ `uniform_find` at $n = 1{,}024$).
+comparisons and $0$ rotations per node, yet take $91$– $103\text{ ns/op}$ 
+(~ $24\text{ ns/compare}$, over $2\times$ `uniform_find` at $n = 1{,}024$).
 With $\Theta(1)$ traversal work, heap allocation dominates the constant factor. 
 
 #### Implementation-Dependent Extremes
 
 **Sorted insertion best case (`sorted_insert`):** Because `insert()` uses `split()`,
 ascending inserts stop at the root (`rotations = 0`, `max_depth = 1`, `key_compares`
-$= 4n - 3$). Time stays flat at $0.091$–$0.103\ \mu\text{s/op}$ across all sizes, 
+$= 4n - 3$). Time stays flat at $0.091$– $0.103\ \mu\text{s/op}$ across all sizes, 
 confirming the $\Theta(1)$/op ($\Theta(n)$ total) best case while building a chain of height $n - 1$.
 
 **Single-operation worst case (`worst_find`):** Calling `find(0)` on that chain matches
 theory exactly (`max_depth` $= \text{rotations} = n - 1$, `key_compares` $= 2n - 1$), 
 scaling linearly from $7.0\ \mu\text{s}$ ($n = 1{,}024$) to $2{,}895\ \mu\text{s}$ 
-($n = 262{,}144$). Its lower cost per comparison ($3.4$–$6.5\text{ ns}$ vs.
-$10.0$–$18.8\text{ ns}$ in `uniform_find`) comes from sequential allocation aiding
+($n = 262{,}144$). Its lower cost per comparison ($3.4$– $6.5\text{ ns}$ vs.
+$10.0$– $18.8\text{ ns}$ in `uniform_find`) comes from sequential allocation aiding
 hardware prefetching despite the $\Theta(n)$ bound.
 
 #### Recursion, Iteration, and Deallocation
 
 **Read-only recursion** (`size_recursive`): Scales linearly from $14\ \mu\text{s}$
-($13.7\text{ ns/node}$) at $n = 1{,}024$ to $9{,}970\ \mu\text{s}$ ($38.0\text{ ns/node}$)
-at $n = 262{,}144$, confirming $\Theta(n)$ time. On random trees ($h \le 59$),
+( $13.7\text{ ns/node}$) at $n = 1{,}024$ to $9{,}970\ \mu\text{s}$ ( $38.0\text{ ns/node}$)
+at $n = 262{,}144$, confirming $\Theta(n)$ time. On random trees ( $h \le 59$),
 its $\Theta(h + 1)$ call stack stays small, though a degenerate chain ($h = n - 1$)
 risks stack overflow.
 
 **Iterative deallocation** (`clear_iterative`): Also scales linearly 
-($116 \to 63{,}842\ \mu\text{s}$; $113 \to 243.5\text{ ns/node}$), yet runs
-$6.1\times$–$8.3\times$ slower than `size_recursive`. Avoiding recursion guarantees
+( $116 \to 63{,}842\ \mu\text{s}$; $113 \to 243.5\text{ ns/node}$), yet runs
+$6.1\times$– $8.3\times$ slower than `size_recursive`. Avoiding recursion guarantees
 $\Theta(1)$ auxiliary space even on chains, but child-link nullification, parent-pointer
 walks, and per-node `delete` calls outweigh recursive call overhead. 
 
@@ -429,8 +427,6 @@ the RAM model: cache misses on large trees, cache hits on frequently accessed ke
 and the high overhead of `new`/`delete` compared to read-only recursion.
 
 ## Legacy
-
-5% Modern descendents.
 
 ### Reality Check
 
