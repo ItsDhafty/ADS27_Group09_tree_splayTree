@@ -246,9 +246,11 @@ procedure inorder_sub(n: Node, buf: Array, cap: int) -> int
     if len < cap then
         buf[len] = key(n)
         len := len + 1
+        return len + inorder_sub(right(n), buf[len:], cap - len)
+    else
+        return 1 + len + inorder_sub(right(n), [], 0)
     end
 
-    return len + inorder_sub(right(n), buf[len:], cap - len)
 end
 
 procedure inorder(t: Tree, buf: Array, cap: int)

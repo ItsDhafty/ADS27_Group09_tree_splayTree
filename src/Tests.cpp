@@ -1,3 +1,4 @@
+#include "ADS_metrics.hpp"
 #include <iostream>
 #include <vector>
 
@@ -445,7 +446,7 @@ TEST(find_max) {
     CHECK(tm.rotations == 1);
 }
 
-TEST(inorder_tree) {
+TEST(inorder) {
     SearchTree t{};
     TreeMetrics tm{};
 
@@ -462,6 +463,22 @@ TEST(inorder_tree) {
     for (int i = 0; i < size; i++) {
         CHECK(buf[i] == i);
     }
+}
+
+TEST(size_empty) {
+    SearchTree t{};
+    CHECK(t.size() == 0);
+}
+
+TEST(size_full) {
+    SearchTree t{};
+    TreeMetrics tm{};
+
+    t.insert(1, 1, tm);
+    t.insert(3, 3, tm);
+    t.insert(2, 2, tm);
+
+    CHECK(t.size() == 3);
 }
 
 /************************ Test utility implementation *************************/

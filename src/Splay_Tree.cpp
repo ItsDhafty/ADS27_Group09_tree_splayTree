@@ -344,13 +344,10 @@ static size_t inorder_nodes(Node* r, int* out_buf, std::size_t cap) {
     }
 
     size_t len = inorder_nodes(r->left, out_buf, cap);
-    // Reached capacity, stop.
     if (len < cap) {
         out_buf[len++] = r->key;
+        return len + inorder_nodes(r->right, out_buf + len, cap - len);
     } else {
-        // Avoid underflow in the subtraction but still count all nodes.
-        cap = len;
+        return 1 + len + inorder_nodes(r->right, nullptr, 0);
     }
-
-    return len + inorder_nodes(r->right, out_buf + len, cap - len);
 }
