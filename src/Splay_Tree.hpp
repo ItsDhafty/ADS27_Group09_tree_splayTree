@@ -95,7 +95,7 @@ private:
     // Splay at node `x`.
     void splay(Node* x, heritage::TreeMetrics& m);
 
-    Node* max() const; // Get the node with the greates key.
+    Node* max() const; // Get the node with the greatest key.
     Node* min() const; // Get the node with the smallest key.
 
     Node* move_root();

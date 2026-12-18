@@ -28,7 +28,7 @@ SearchTree::SearchTree(const SearchTree& t) {
 
     root = new Node(t.root->key, t.root->value);
     Node* dst = root;
-    Node* src = t.root;
+    const Node* src = t.root;
 
     while (true) {
         if (src->left && !dst->left) {

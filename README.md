@@ -3,19 +3,21 @@
 A simple splay tree implementation and analisys for the Algorithmic Heritage
 Initiative.
 
+## Tests
+
 To compile and run the tests:
 
 ```
 $ make && ./build/test
 ```
 
-to build them with `-O2` optimization:
+To build them with `-O2` optimization:
 
 ```
 $ make optimized && ./build/otest
 ```
 
--- 
+## Benchmarks
 
 To compile and run the benchmarks (optimized `-O2`, without AddressSanitizer) and save the CSV output:
 
@@ -29,6 +31,5 @@ To verify zero memory leaks on the benchmark suite with AddressSanitizer:
 $ make bench-asan && ./build/bench_asan > /dev/null
 ```
 
-> Note (macOS): Homebrew's `g++` does not ship `libasan`. Pass `CXX=clang++`
-> (e.g., `make CXX=clang++ && ./build/test` or `make CXX=clang++ bench-asan`)
-> to run AddressSanitizer locally on macOS.
+> Note (macOS): Homebrew's `g++` does not ship `libasan`. Use Clang to run
+> AddressSanitizer locally on macOS (`make CXX=clang++ ...`).
