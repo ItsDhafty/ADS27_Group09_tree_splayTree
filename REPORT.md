@@ -102,8 +102,8 @@ We decided to do the following:
 2. if the key being removed is not present we still try to access it but no
    node is removed afterwards;
 3. when splitting an empty tree the result is two empty trees; and
-4. when joining if one of the trees is empty return the one that is not and if
-   both are empty then the result is an empty tree.
+4. when joining, if one of the trees is empty, return the one that is not and, if
+   both are empty, then the result is an empty tree.
 
 ```text
 procedure max(t: Tree) -> Node
