@@ -1,6 +1,6 @@
 # Splay Tree implementation
 
-A simple splay tree implementation and analisys for the Algorithmic Heritage
+A simple splay tree implementation and analysis for the Algorithmic Heritage
 Initiative.
 
 ## Tests
