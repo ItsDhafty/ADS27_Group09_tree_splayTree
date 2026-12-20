@@ -33,3 +33,9 @@ $ make bench-asan && ./build/bench_asan > /dev/null
 
 > Note (macOS): Homebrew's `g++` does not ship `libasan`. Use Clang to run
 > AddressSanitizer locally on macOS (`make CXX=clang++ ...`).
+ 
+## Effort division
+
+- Cavasin, Mattia: introduction, history and applications.
+- Stanzial, Leonardo: complexity analysis, benchmarks and legacy.
+- Taffarello, Davide: implementation, testing and pseudo-code
