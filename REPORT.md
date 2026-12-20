@@ -104,17 +104,17 @@ main groups:
 ## Reconstruction
 
 The original paper included pseudocode written in Dijkstra's guarded command
-language, we decided to translate it to pseudo code that is closer to the
+language, we decided to translate it to pseudocode that is closer to the
 implementation.
 
 We kept the notation for the attributes similar to the original paper as such:
 
-For a node `n` we have `left(n)` for the left child, `right(n)` for the right
-child, `p(n)` for the parent, `key(n)` for the key and `value(n)` for the
-value. Additionally the children and parent of the _null_ node are defined as
-_null_.
-
-For a tree `t` we have `root(t)` and a tree with no nodes is called _empty_.
+- for a node `n` we have `left(n)` for the left child, `right(n)` for the right
+  child, `p(n)` for the parent, `key(n)` for the key, and `value(n)` for the
+  value. Additionally the children and parent of the _null_ node are defined as
+  _null_.
+- for a tree `t` we have `root(t)` and a tree with no nodes is called _empty_
+  (i.e. `root(empty)` is _null_).
 
 The splaying algorithm is the following:
 
@@ -175,7 +175,7 @@ procedure rotate_left(y: Node)
         p(right(y)) := y
     end
 
-    left(x) = y
+    left(x) := y
     p(x) := z
     p(y) := x
 end
@@ -183,15 +183,15 @@ end
 // The right rotation is symmetrical.
 ```
 
-Finally we can write the pseudocode for the other tree operations. As in the
+Finally we can write the pseudocode for the other tree operations. Since in the
 paper insertion and deletion were described using `join` and `split` we
 implemented those operations as well.
 
 In this section the code was fully developed by us from a high-level description
 of the procedures in the paper and there were some ambiguities to resolve which
-had to do with the handling of empty trees when splitting and joining. It is
+had to do with the handling of empty trees when splitting and joining as it is
 stated that empty trees are a special case but not how they should be treated.
-Additionally there were also some ambiguities reguarding insertion and deletion.
+Additionally there were also some ambiguities regarding insertion and deletion.
 We decided to do the following:
 
 1. if the key being inserted already exists, replace the old value with the new
@@ -287,7 +287,7 @@ end
 procedure insert(t: Tree, k: int, v: int)
     l, r := split(t, k)
     if root(l) != null and key(root(l)) = k then
-        value(root(l)) = v
+        value(root(l)) := v
     else
         n := new_node
         key(n), value(n) := k, v
@@ -304,7 +304,7 @@ end
 
 procedure remove(t: Tree, k: int) -> (bool, int)
     found, v := find(t, k)
-    if (found = false) then
+    if found = false then
         return (false, 0)
     end
 
@@ -341,7 +341,7 @@ procedure inorder_sub(n: Node, buf: Array, cap: int) -> int
     end
     len := inorder_sub(left(n), buf, cap)
     if len < cap then
-        buf[len] = key(n)
+        buf[len] := key(n)
         len := len + 1
         return len + inorder_sub(right(n), buf[len:], cap - len)
     else
@@ -526,45 +526,81 @@ and the high overhead of `new`/`delete` compared to read-only recursion.
 
 ## Different applications for Splay trees
 
-The first interesting application of splay trees is in lexicographical search trees, that are data structures designed to store and retrieve strings composed of a series of symbols belonging to a defined alphabet.
-The organization of such structure is done by examining the combination of strings rather than relying on individual keys.
-For instance if we consider the words cat and car, it is trivial to notice they share the same prefix "ca", therefore a lexicographic search tree allows strings to be organized according to their prefixes and the alphabetical order of characters.
-These characteristics are important when searching for a string since we can compare its characters progressively rather than analyzing the string as a single key.
-According to Sleator and Tarjan a lexicographic tree is a ternary tree, meaning each node can have at most three children, left child, middle child and right child.
-The steps of a search for a string $\sigma$ starting at position $i$
- - If the symbol $\sigma(i)$ is less than the symbol stored in $x$, move to `left(x)`.
- - If $\sigma(i)$ is greater than the symbol in $x$, move to `right(x)`.
- - If $\sigma(i)$ equals the symbol in $x$ and $i$ is not the last position of the string, move to `middle(x)`  increasing $i$ by one.
- - If $\sigma(i)$ matches the symbol in $x$ and is the last character of the string, the search terminates successfully if $x$ is a  terminal node and fails if it is not.
-Where a terminal node indicates that the string formed till the current node is a valid string (e.g. the node "t" after the previous "c" and "a" is a terminal node forming the valid string "cat" as well as the subsequent possible "s" forming "cats").
-In this algorithm the time for an access is bounded by the length of the string and the number of left and right edges traversed.
- In order to minimize the latter, the depth of the solid subtree (concept that is explained below) must be small.
+The first interesting application of splay trees is lexicographical search
+trees, that are a data structure designed to store and retrieve strings composed
+of a series of symbols belonging to a defined alphabet. The organization of such
+structure is done by examining the combination of strings rather than relying on
+individual keys. For instance, if we consider the words cat and car, it is
+trivial to notice they share the same prefix "ca", therefore a lexicographic
+search tree allows strings to be organized according to common prefixes and the
+alphabetical order of characters. These characteristics are important when
+searching for a string since we can compare its characters progressively rather
+than analyzing the string as a single key.
 
-Although lexicographic search trees are ternary, they can be interpreted as a collection of interconnected binary search trees, in fact if we consider just the left and right children the structure behave like a binary search tree.
-Sleator and Tarjan called those structures solid subtrees and the edges connecting nodes with their middle child called dashed edge.
-At the end a lexicographic search tree can be interpreted as a hierarchy of binary search trees connected through middle edges, and therefore techniques that are valid for binary trees now they can be extended for the lexicographic trees, such as the splaying technique.
-Specifically the authors Sleator and Tarjan explained that rotations can be applied to the the binary search tree components without altering the middle child relationships, therefore after an access, splaying can be applied within the relevant solid subtrees, and rotations reorganize the left-right relationships correctly.
-The splaying mechanism for lexicographic trees in more detail, exploit the traditional splay adding the rule that whenever $x$ becomes a middle child, continue splaying from its parent $p(x)$ instead of $x$.
+According to Sleator and Tarjan a lexicographic tree is a ternary tree, meaning
+that each node can have at most three children, left, middle, and right.
+The steps of a search for a string $\sigma$ starting at position $i$ are:
+- if the symbol $\sigma(i)$ is less than the symbol stored in $x$, move to `left(x)`;
+- if $\sigma(i)$ is greater than the symbol in $x$, move to `right(x)`;
+- if $\sigma(i)$ equals the symbol in $x$ and $i$ is not the last position of
+  the string, move to `middle(x)` and increasing $i$ by one;
+- if $\sigma(i)$ matches the symbol in $x$ and is the last character of the
+  string, the search terminates successfully if $x$ is a terminal node and fails
+  if it is not. Where a terminal node indicates that a string ends at that
+  particular node.
 
-Another interesting application of splay trees can be found in link/cut trees, also called dynamic trees, which are data structure designed to maintain a collection of rooted trees, called forest, where connections can change over time.
-While a common binary search trees focus on searching ordered keys, a link/cut tree purpose is to maintain node's relationship.
+In this algorithm, the time for an access is bounded by the length of the string
+and the number of left and right edges traversed. In order to minimize the
+latter, the depth of the solid subtree (concept that is explained below) must be
+small.
+
+Although lexicographic search trees are ternary, they can be interpreted as a
+collection of interconnected binary search trees, in fact if we consider just
+the left and right children the structure behaves like a binary search tree.
+Sleator and Tarjan called those structures solid subtrees and the edges
+connecting the nodes with their middle child dashed edges. At the end a
+lexicographic search tree can be interpreted as a hierarchy of binary search
+trees connected through middle edges, and therefore techniques that are valid
+for binary trees can be extended for the lexicographic trees, such as splaying.
+Specifically the authors Sleator and Tarjan explained that rotations can be
+applied to the the binary search tree components without altering the middle
+child relationships, therefore after an access, splaying can be applied within
+the relevant solid subtrees, and rotations reorganize the left-right
+relationships correctly. The splaying mechanism for lexicographic trees in more
+detail, exploits the traditional splay adding the rule that whenever $x$ is a
+middle child, the algorithm continues splaying from its parent $p(x)$ instead
+of $x$.
+
+Another interesting application of splay trees can be found in link/cut trees,
+also called dynamic trees, which are data structure designed to maintain a
+collection of rooted trees, called a forest, where connections can change over
+time. While a common binary search tree focuses on searching ordered keys, the
+purpose of a link/cut tree is to maintain a node's relationship.
 It's main characteristics are:
--  connect previously disconnected trees.
-- Disconnects parts of an existing tree.
-- Retrieve information about nodes and paths.
-- Update information associated with paths.
-These operations can be performed even without reconstructing the entire tree after every modification.
-It is important to note that such structures can have more than two children per node, therefore they are not necessarily binary.
-The original paper describes six fundamental supported operations:
-- `find cost(n)` : Find the cost for the node $n$.
-- `find root(n)` : Find the root of the tree containing the node $n$
--  `find min(n)`: Find the node of minimum cost along the path from $n$ to the root $r$ of its tree.
-- `add cost(n, x)` : Add the number $x$ to the cost of every node on the path from $n$ to the root $r$ .
-- `link(n, m)` : Add an edge from $n$ to $m$, making $n$  a child of $m$ (assumed $n$ is the root of one tree and $m$ belongs to another)
-- `cut(n)` : Delete the edge between $n$ and its parent, splitting the tree in two subtrees
 
-The implementation of a cut/link tree is formed by two actual structures; The actual tree composed of nodes and the logical relationships that are to be preserved, and a virtual tree with the exact same nodes but different connections that vary in order to support efficient operations using splaying.
-In the original implementation, the virtual tree is composed of solid subtrees, each of them representing a path in the actual tree.
+- connect previously disconnected trees,
+- disconnects parts of an existing tree,
+- retrieve information about nodes and paths,
+- update information associated with paths.
+
+These operations can be performed even without reconstructing the entire tree
+after every modification. It is important to note that such structures can have
+more than two children per node, therefore they are not necessarily binary.
+The original paper describes six fundamental supported operations:
+
+- `find cost(n)`: Find the cost for the node $n$.
+- `find root(n)`: Find the root of the tree containing the node $n$
+- `find min(n)`: Find the node of minimum cost along the path from $n$ to the root $r$ of its tree.
+- `add cost(n, x)`: Add the number $x$ to the cost of every node on the path from $n$ to the root $r$ .
+- `link(n, m)`: Add an edge from $n$ to $m$, making $n$  a child of $m$ (assumed $n$ is the root of one tree and $m$ belongs to another)
+- `cut(n)`: Delete the edge between $n$ and its parent, splitting the tree in two subtrees
+
+The implementation of a cut/link tree is formed by two actual structures; The
+actual tree composed of nodes and the logical relationships that are to be
+preserved, and a virtual tree with the exact same nodes but different
+connections that vary in order to support efficient operations using splaying.
+In the original implementation, the virtual tree is composed of solid subtrees,
+each of them representing a path in the actual tree.
 
 ## Legacy
 
@@ -611,17 +647,3 @@ single pass without pre-scanning the input (it needed barely 2.3 KB of RAM and
 it was evaluated for image compression aboard the ISTP POLAR satellite).
 However, it never displaced Huffman, arithmetic, or dictionary-based algorithms
 due to weaker compression ratios and error fragility.
-
-| Assessment area                            | Weight |
-| ------------------------------------------ | ------:|
-| Historical paper and sources               |    10% |
-| Historical context, notes, and curiosities |    10% |
-| Algorithm reconstruction and pseudocode    |    15% |
-| Implementation                             |    20% |
-| Correctness and testing                    |    10% |
-| Complexity and performance analysis        |    15% |
-| Experimental evaluation                    |    10% |
-| Reality check, evolution, and legacy       |     5% |
-| Documentation and reproducibility          |     5% |
-| **Total**                                  |   100% |
-
