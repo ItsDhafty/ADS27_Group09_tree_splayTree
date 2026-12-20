@@ -9,9 +9,8 @@ The reason for such an evaluation is derived by the fundamental concept of splay
 The fundamental characteristics of any splay tree are:
 + **Adaptive integrated behavior**: Without knowing a priori the global structure of the tree, splay trees adapt to access patterns and achieve several desirable efficiency properties without maintaining explicit balancing constraints.
 + **Simplicity and space saving**: the splay tree is benefited by a reduction in the use of pointers and by the deletion of balancing bits, gaining a lighter weight in terms of memory.
-+ **Application versatility**: The splaying technique can be applied in multiple applications and algorithms, such as, for instance, in a lexicographical tree[^1].
++ **Application versatility**: The splaying technique can be applied in multiple applications and algorithms, such as, for instance, in a lexicographical tree.
 + **Property of conjecture**: It is conjectured that splay trees have dynamic optimality, meaning they are as efficient as any other dynamic binary search tree algorithm, up to a constant factor.
-[^1] A lexicographical tree is a tree-structure where each node contains a letter and any path from a root to a leaf characterize a string. Moreover children of each node are ordered by character so as to ensure lexicographical traversal.
 
 
 In general, traditional data structures has specific drawbacks:
