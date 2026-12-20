@@ -63,13 +63,43 @@ may hinder its desirability.
 
 ## Historical steps
 
-The concept of splay trees was first introduced by the mathematicians and computer scientists Daniel Dominic Sleator and Robert Endre Tarjan at the 15th Annula ACM Symposium on Theory of Computing (STOC) at Boston in 1983, and then a more complete version was published in 1985 in the Journal of the Associative for Computing Machinery (JACM) with the paper "Self-Adjusting Binary Search Trees".
+The concept of splay trees was first introduced by the mathematicians and
+computer scientists Daniel Dominic Sleator and Robert Endre Tarjan at the 15th
+Annula ACM Symposium on Theory of Computing (STOC) at Boston in 1983, and then a
+more complete version was published in 1985 in the Journal of the Associative
+for Computing Machinery (JACM) with the paper "Self-Adjusting Binary Search Trees".
 
-Before Splay trees were invented programmers used other famous structures for handling memory problems and dynamic searches.
-These structures belongs to three main groups:
-- **Explicitly constrained and balanced trees**: AVL trees, Balanced weight trees and B-trees are all such structures that guarantees an execution time of $O(\log\ n)$ per operation using strict constraints and using a lot of memory resources for storing extra information about height, weight. balancing ecc., for each node.  Furthermore they treated the access frequency as the same for every node, resulting in an efficiency when, in a real world situation, the types of data accessed by a program are clustered in a specific point (meaning the probability of accessing a node near the last accessed one is higher than a general node distant from it).
-- **Static Optimal Search Trees and Biased Trees**: We can find optimal search  trees invented by Knuth, Hu and Tucker, and the biased trees developed by Bent, Sleator and tarjan and refined afterword by Feigenbaum and Tarjani. Optimal static trees reduce the amortized access time at minimum, but only if the access probabilities are fixed in time, known at priori and devoided from correlation in time.  In addition costs for insert and delete procedures are terribly high, leading to a structure with a lot of constraints and inefficiencies.  The biased search trees try to unify the average efficiency to dynamism but in contrast they introduce complex structural constraints.
-- **Finger Search Trees**:The first contribution to finger search trees was made in 1977 by Guibas, McCreight, Plass and Roberts, proposing a structure to support fast access near designed positions, and just one year later in 1978 Brown and Tarjan updated it, presenting a simpler representation. Finally in 1980 Brown and Tarjan published a paper that further analyze structures supporting locality of reference.Finger search trees use additional pointers called "fingers", which reference specific nodes in the tree and allow faster access to nearby elements, but still the programmer must handle all the pointers of the tree which complicates the programming implementation.  Moreover all those "fingers" are logically stored in memory, increasing the weight of the program in a significant way.
+Before Splay trees were invented programmers used other famous structures for
+handling memory problems and dynamic searches. These structures belongs to three
+main groups:
+- **Explicitly constrained and balanced trees**: AVL trees, balanced weight
+  trees and B-trees are all such structures that guarantee an execution time of
+  $O(\log n)$ per operation using strict constraints and using a lot of memory
+  resources for storing extra information about height, weight, balancing etc...
+  for each node. They treated the access frequency as the same for every node,
+  when, in a real world situation, the types of data accessed by a program are
+  clustered in a specific point (meaning the probability of accessing a node
+  near the last accessed one is higher than a general node distant from it).
+- **Static Optimal Search Trees and Biased Trees**: we can find optimal search
+  trees invented by Knuth, Hu and Tucker, and the biased trees developed by Bent,
+  Sleator and Tarjan and refined afterword by Feigenbaum and Tarjani. Optimal
+  static trees reduce the amortized access time at the minimum, but only if the
+  access probabilities are fixed in time, known at priori, and devoid from
+  correlation in time. In addition, costs for insertion and deletion procedures
+  are terribly high, leading to a structure with a lot of constraints and
+  inefficiencies. The biased search trees try to unify the average efficiency to
+  dynamism but in contrast they introduce complex structural constraints.
+- **Finger Search Trees**: the first contribution to finger search trees was
+  made in 1977 by Guibas, McCreight, Plass and Roberts, proposing a structure to
+  support fast access near designed positions, and just one year later in 1978
+  Brown and Tarjan updated it, presenting a simpler representation. Finally in
+  1980 Brown and Tarjan published a paper that further analyzes structures
+  supporting locality of reference. Finger search trees use additional pointers
+  called "fingers", which reference specific nodes in the tree and allow faster
+  access to nearby elements, however the programmer must handle all the pointers
+  of the tree which complicates the implementation. Moreover all those "fingers"
+  are logically stored in memory, increasing the weight of the program in a
+  significant way.
 
 ## Reconstruction
 
