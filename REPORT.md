@@ -1,31 +1,65 @@
+# Splay Trees
 
-# splay trees
-The following paper present the notions of splay tree, analyzing how the latter works, examining the history and evaluating the complexity of the algorithms.
-First things first, the splay tree belongs to the family of the self-adjusting trees, also called self-balancing trees, which are data structures that automatically adjust their own shape whenever it is needed, usually each time we perform a search or when we modify the structure of the tree (e.g. with insertion or deletion).
-The splay tree is a structure developed by Daniel Dominic Sleator and Robert Endre Tarjan, as a self-adjusting binary search tree that does not require maintaining a rigid balancing structure or storing additional balancing information within each node.
-Furthermore, it differs from other types of trees such as B-tree, AVL trees and similar, by assuring an amortized time limit of $O(\log n)$ per operation on an arbitrary long sequence of operations in a node tree `n`.
-Precisely even though a single operation can take $O(n)$ in the worst case scenario, for a sequence of m operations the cost is at most $O(m \ \log n)$ and therefore the amortized, i.e. the average time, is $O(\log n)$.
-The reason for such an evaluation is derived by the fundamental concept of splaying, from which the name "splay tree" also derives , a technique that moves a node `x` in the tree by a series of paired rotations.
+In this document we present the notion of splay tree, analyzing how it works,
+examining the history and evaluating the complexity of the algorithms.
+The splay tree belongs to the family of self-adjusting binary trees, also called
+self-balancing trees, which are data structures that automatically adjust their
+own shape whenever it is needed, usually each time we perform a search or when
+we modify the structure of the tree (e.g. with insertion or deletion).
+The splay tree is a structure developed by Daniel Dominic Sleator and Robert
+Endre Tarjan, as a self-adjusting binary search tree that does not require
+maintaining a rigid balancing structure or storing additional balancing
+information within each node.
+
+Furthermore, it differs from other types of trees such as B-trees, AVL trees and
+similar, by ensuring an amortized time limit of $O(\log n)$ per operation on an
+arbitrarily long sequence of operations in a node $n$. To be more precise, even
+though a single operation can take $O(n)$ in the worst case scenario, for a
+sequence of $m$ operations the cost is at most $O(m \ \log n)$ and therefore the
+amortized (average) time, is $O(\log n)$. The reason for such an evaluation is
+derived by the fundamental concept of splaying, from which the name "splay tree"
+also derives, a technique that moves a node `x` in the tree by a series of
+paired rotations to the root.
+
 The fundamental characteristics of any splay tree are:
-+ **Adaptive integrated behavior**: Without knowing a priori the global structure of the tree, splay trees adapt to access patterns and achieve several desirable efficiency properties without maintaining explicit balancing constraints.
-+ **Simplicity and space saving**: the splay tree is benefited by a reduction in the use of pointers and by the deletion of balancing bits, gaining a lighter weight in terms of memory.
-+ **Application versatility**: The splaying technique can be applied in multiple applications and algorithms, such as, for instance, in a lexicographical tree.
-+ **Property of conjecture**: It is conjectured that splay trees have dynamic optimality, meaning they are as efficient as any other dynamic binary search tree algorithm, up to a constant factor.
 
+- **Adaptive integrated behavior**: without knowing a priori the global
+  structure of the tree, splay trees adapt to access patterns and achieve
+  several desirable efficiency properties without maintaining explicit balancing
+  constraints.
+- **Simplicity and space efficiency**: the splay tree is benefited by a
+  reduction in the use of pointers and by the deletion of balancing bits,
+  gaining a lighter weight in terms of memory.
+- **Application versatility**: the splaying technique can be applied in multiple
+  applications and algorithms, for instance, in a lexicographical tree.
+- **Conjectured optimality**: it is conjectured that splay trees have dynamic
+  optimality, meaning that they are as efficient as any other dynamic binary
+  search tree algorithm, up to a constant factor.
 
 In general, traditional data structures has specific drawbacks:
-- **Balanced or constrained trees**: In this category, they can be found height-balanced trees,weight-balanced trees, B-trees etc. and they guarantees that in the worst case scenario we get a cost of $O(log \ n)$ per operation. Unfortunately though, they require more memory to handle the balancing and accesses.
-- **Static optimality search trees**: They guarantee the minimum average time of access but have static access probabilities already known a priori. Additionaly they present high levels costs for insertion and deletion of nodes because, since they are built around fixed probability distribution of search keys tailored around the already present structure of the tree, inserting or deleting one or more nodes change that exact structure for which the mathematical distribution probability was based on.
-- **Biased search trees**: They combine the average time of access of optimal trees with the fast update of balanced trees, but they have structural restrictions difficult to manage.
-- **Finger trees**: They perform fast accesses near fixed pointers, called "fingers",  yet, all the extra pointers need to be allocated and therefore the algorithm increases memory overhead.
 
-The following table shows pros and cons of auto-regulating structures like splay trees...
+- **Balanced or constrained trees**: in this category includes height-balanced
+  trees, weight-balanced trees, B-trees etc... and they guarantee that in the
+  worst case scenario we get a cost of $O(\log n)$ per operation. Unfortunately
+  though, they require more memory to handle the balancing and accesses.
+- **Static optimality search trees**: they guarantee the minimum average time of
+  access but have static access probabilities known a priori. Additionaly they
+  present high costs for insertion and deletion of nodes because, since they are
+  built around a fixed probability distribution of search keys tailored around
+  the already present structure of the tree, inserting or deleting one or more
+  nodes changes that exact structure on which the mathematical distribution
+  probability was based.
+- **Biased search trees**: they combine the average time of access of optimal
+  trees with the fast update of balanced trees, but they have structural
+  restrictions difficult to manage.
+- **Finger trees**: they perform fast accesses near fixed pointers,
+  called "fingers", yet due to all the extra pointers needed the algorithm
+  increases its memory overhead.
 
-| Pros                  | Cons                    |
-| --------------------- | ----------------------- |
-| Amortized efficiency  | Frequent adjustments    |
-| Less memory used      | Single operational cost |
-| Conceptual simplicity |                         |
+In short, the benefits of splay trees are their optimal amortized time
+complexity, lower memory usage and conceptual simplicity. On the other hand
+the frequent adjustments needed and possible high cost of a single operation
+may hinder its desirability.
 
 ## Historical steps
 
