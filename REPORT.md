@@ -582,19 +582,50 @@ detail, exploits the traditional splay adding the rule that whenever $x$ is a
 middle child, the algorithm continues splaying from its parent $p(x)$ instead
 of $x$.
 
-By extending the amortized analysis of traditional splay trees, Sleator and Tarjan demostrated that accessing a string $\sigma$ in a lexicographic splay tree requires  an amortized time of $O(|\sigma|+\log n)$, where $|\sigma|$ represents the length of the string and $n$ is the number of stored strings. Therefore, lexicographic slay trees preserve the logarithmic amortized behavior of traditional splay trees, with an additional cost proportional to the length of the accessed string.
+By extending the amortized analysis of traditional splay trees, Sleator and
+Tarjan demostrated that accessing a string $\sigma$ in a lexicographic splay
+tree requires an amortized time of $O(|\sigma|+\log n)$, where $|\sigma|$
+represents the length of the string and $n$ is the number of stored strings.
+Therefore, lexicographic splay trees preserve the logarithmic amortized behavior
+of traditional splay trees, with an additional cost proportional to the length
+of the accessed string.
 
-Another interesting application of splay trees can be found in link/cut trees, also called dynamic trees, which are data structure designed to mantain a collection of rooted trees, called forest, where connections can change over time.
-Unlike traditional binary search trees, which focus on searching for ordered keys, link/cut trees focus on maintaining and moldifying relationships between nodes. In particular, they allow separate trees to be connected, existing trees to be divided by removing edges, and information asssociated with nodes or paths to be efficiently retrieved and updated.
-These operations can be performed even without reconstructing the entire tree after every modification. Furthermore, unlike binary search trees, the represented trees are not necessarily binary, since a node can have more than two children.
+Another interesting application of splay trees can be found in link/cut trees,
+also called dynamic trees, which are a data structure designed to mantain a
+collection of rooted trees, called forest, where connections can change over
+time. Unlike traditional binary search trees, which focus on searching for
+ordered keys, link/cut trees focus on maintaining and modifying relationships
+between nodes. In particular, they allow separate trees to be connected,
+existing trees to be divided by removing edges, and information associated with
+nodes or paths to be efficiently retrieved and updated. These operations can be
+performed even without reconstructing the entire tree after every modification.
+Furthermore, unlike binary search trees, the represented trees are not
+necessarily binary, since a node can have more than two children.
 
-Link/cut trees support several operations, including linking and cutting trees, retrieving information about nodes and paths, and updating associated costs. These operations can be performed efficiently without reconstructing the entire tree after each modification.
+Link/cut trees support several operations, including linking and cutting trees,
+retrieving information about nodes and paths, and updating associated costs.
+These operations can be performed efficiently without reconstructing the entire
+tree after each modification.
 
-Sleator and Tarjan applied splaying to link/cut trees by introducing a complementary virtual representation of the original tree. In this way the tree is distinguished by two representations: the actual tree, representing the real relationships between nodes, and a virtrual tree which contains the exact same nodes, but with a different distribution of them.
-In the 1985 paper, Sleator and Tarjan explained that virtual trees consist of solid subtrees, each corresponding to a path in the actual tree.
-The connections within the virtual tree can be reorganized to support efficient operations. Splaying performs the reorganization through rotations between nodes in the same solid subtree.
-Since rotations are performed only within individual solid subtree, they are not sufficient to move a node to the root of the entire virtual tree. To overcome this limitation, the authors additionally introduced a technique called splicing, which modifies the connections between solid subtrees by converting dashed edges into solid edges and vice versa. Together with rotations, splicing allows a selected node to be moves to the root of the entire virtual tree while preserving the relationships represented by the original tree.
-In conclusion sleator and tarjan demostrated that link/cut trees could support their foundamental operations in an amortized time of $O(\log n)$, providing an efficient way to maintain dynamic forests. 
+Sleator and Tarjan applied splaying to link/cut trees by introducing a
+complementary virtual representation of the original tree. In this way the tree
+is distinguished by two representations: the actual tree, representing the real
+relationships between nodes, and a virtrual tree which contains the exact same
+nodes, but with a different distribution of them.
+In the 1985 paper, Sleator and Tarjan explained that virtual trees consist of
+solid subtrees, each corresponding to a path in the actual tree. The connections
+within the virtual tree can be reorganized to support efficient operations.
+Splaying performs the reorganization through rotations between nodes in the same
+solid subtree. Since rotations are performed only within individual solid
+subtree, they are not sufficient to move a node to the root of the entire
+virtual tree. To overcome this limitation, the authors additionally introduced
+a technique called splicing, which modifies the connections between solid
+subtrees by converting dashed edges into solid edges and vice versa. Together
+with rotations, splicing allows a selected node to be moves to the root of the
+entire virtual tree while preserving the relationships represented by the
+original tree. In conclusion sleator and tarjan demostrated that link/cut trees
+could support their foundamental operations in an amortized time of $O(\log n)$,
+providing an efficient way to maintain dynamic forests.
 
 ## Legacy
 
